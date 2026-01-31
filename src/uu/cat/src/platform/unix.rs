@@ -5,8 +5,8 @@
 
 // spell-checker:ignore lseek seekable
 
-use nix::fcntl::{FcntlArg, OFlag, fcntl};
-use nix::unistd::{Whence, lseek};
+use nix::fcntl::{fcntl, FcntlArg, OFlag};
+use nix::unistd::{lseek, Whence};
 use std::os::fd::AsFd;
 use uucore::fs::FileInformation;
 

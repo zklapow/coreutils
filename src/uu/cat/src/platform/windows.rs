@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use uucore::fs::FileInformation;
 use winapi_util::AsHandleRef;
 use windows_sys::Win32::Storage::FileSystem::{
-    FILE_NAME_NORMALIZED, GetFinalPathNameByHandleW, VOLUME_NAME_NT,
+    GetFinalPathNameByHandleW, FILE_NAME_NORMALIZED, VOLUME_NAME_NT,
 };
 
 /// An unsafe overwrite occurs when the same file is used as both stdin and stdout

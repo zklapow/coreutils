@@ -21,7 +21,7 @@ use std::{
     ffi::{OsStr, OsString},
     fmt::Write as _,
     fs::{self, DirEntry, FileType, Metadata, ReadDir},
-    io::{BufWriter, ErrorKind, IsTerminal, Stdout, Write, stdout},
+    io::{stdout, BufWriter, ErrorKind, IsTerminal, Stdout, Write},
     iter,
     num::IntErrorKind,
     ops::RangeInclusive,
@@ -31,20 +31,18 @@ use std::{
 
 use ansi_width::ansi_width;
 use clap::{
-    Arg, ArgAction, Command,
     builder::{NonEmptyStringValueParser, PossibleValue, ValueParser},
+    Arg, ArgAction, Command,
 };
 use glob::{MatchOptions, Pattern};
 use lscolors::{Colorable, LsColors};
-use term_grid::{DEFAULT_SEPARATOR_SIZE, Direction, Filling, Grid, GridOptions, SPACES_IN_TAB};
+use term_grid::{Direction, Filling, Grid, GridOptions, DEFAULT_SEPARATOR_SIZE, SPACES_IN_TAB};
 use thiserror::Error;
 
 #[cfg(unix)]
 use uucore::entries;
 #[cfg(all(unix, not(any(target_os = "android", target_os = "macos"))))]
 use uucore::fsxattr::has_acl;
-#[cfg(unix)]
-use uucore::libc::{S_IXGRP, S_IXOTH, S_IXUSR};
 #[cfg(any(
     target_os = "linux",
     target_os = "macos",
@@ -58,31 +56,33 @@ use uucore::libc::{S_IXGRP, S_IXOTH, S_IXUSR};
     target_os = "solaris"
 ))]
 use uucore::libc::{dev_t, major, minor};
+#[cfg(unix)]
+use uucore::libc::{S_IXGRP, S_IXOTH, S_IXUSR};
 use uucore::{
     display::Quotable,
-    error::{UError, UResult, set_exit_code},
-    format::human::{SizeFormat, human_readable},
+    error::{set_exit_code, UError, UResult},
+    format::human::{human_readable, SizeFormat},
     format_usage,
-    fs::FileInformation,
     fs::display_permissions,
-    fsext::{MetadataTimeField, metadata_get_time},
+    fs::FileInformation,
+    fsext::{metadata_get_time, MetadataTimeField},
     line_ending::LineEnding,
     os_str_as_bytes_lossy,
     parser::parse_glob,
     parser::parse_size::parse_size_non_zero_u64,
     parser::shortcut_value_parser::ShortcutValueParser,
-    quoting_style::{QuotingStyle, locale_aware_escape_dir_name, locale_aware_escape_name},
+    quoting_style::{locale_aware_escape_dir_name, locale_aware_escape_name, QuotingStyle},
     show, show_error, show_warning,
-    time::{FormatSystemTimeFallback, format, format_system_time},
+    time::{format, format_system_time, FormatSystemTimeFallback},
     translate,
     version_cmp::version_cmp,
 };
 
 mod dired;
-use dired::{DiredOutput, is_dired_arg_present};
+use dired::{is_dired_arg_present, DiredOutput};
 mod colors;
 use crate::options::QUOTING_STYLE;
-use colors::{LsColorsParseError, StyleManager, color_name, validate_ls_colors_env};
+use colors::{color_name, validate_ls_colors_env, LsColorsParseError, StyleManager};
 
 pub mod options {
     pub mod format {
@@ -3256,7 +3256,11 @@ fn display_len_or_rdev(metadata: &Metadata, config: &Config) -> SizeOrDeviceId {
     let len_adjusted = {
         let d = metadata.len() / config.file_size_block_size;
         let r = metadata.len() % config.file_size_block_size;
-        if r == 0 { d } else { d + 1 }
+        if r == 0 {
+            d
+        } else {
+            d + 1
+        }
     };
     SizeOrDeviceId::Size(display_size(len_adjusted, config))
 }
@@ -3459,6 +3463,7 @@ fn display_item_name(
     name
 }
 
+#[cfg(not(target_os = "wasi"))]
 fn create_hyperlink(name: &OsStr, path: &PathData) -> OsString {
     let hostname = hostname::get().unwrap_or_else(|_| OsString::from(""));
     let hostname = hostname.to_string_lossy();
@@ -3488,6 +3493,12 @@ fn create_hyperlink(name: &OsStr, path: &PathData) -> OsString {
     ret.push(name);
     ret.push("\x1b]8;;\x07");
     ret
+}
+
+#[cfg(target_os = "wasi")]
+fn create_hyperlink(name: &OsStr, _path: &PathData) -> OsString {
+    // Hyperlinks not supported on WASI (hostname crate unavailable)
+    name.to_os_string()
 }
 
 #[cfg(not(unix))]

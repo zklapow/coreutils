@@ -23,7 +23,11 @@ path = "src/ls.rs"
 ansi-width = { workspace = true }
 clap = { workspace = true, features = ["env"] }
 glob = { workspace = true }
+[target.'cfg(not(target_os = "wasi"))'.dependencies]
 hostname = { workspace = true }
+
+[target.'cfg(target_os = "wasi")'.dependencies]
+# hostname crate not supported on WASI, hyperlink feature disabled
 fnv = { workspace = true }
 lscolors = { workspace = true }
 selinux = { workspace = true, optional = true }

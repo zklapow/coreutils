@@ -73,8 +73,17 @@ impl OwnedFileDescriptorOrHandle {
     }
 
     /// instantiates a corresponding `Stdio`
+    #[cfg(not(target_os = "wasi"))]
     pub fn into_stdio(self) -> Stdio {
         Stdio::from(self.fx)
+    }
+
+    /// instantiates a corresponding `Stdio` (WASI version)
+    #[cfg(target_os = "wasi")]
+    pub fn into_stdio(self) -> Stdio {
+        // On WASI, Stdio doesn't implement From<OwnedFd>, so we go through File
+        let file: File = self.fx.into();
+        Stdio::from(file)
     }
 
     /// clones self. useful when needing another

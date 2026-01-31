@@ -7,14 +7,14 @@
 
 // spell-checker:ignore backport
 
-#[cfg(unix)]
-use libc::{
-    S_IFBLK, S_IFCHR, S_IFDIR, S_IFIFO, S_IFLNK, S_IFMT, S_IFREG, S_IFSOCK, S_IRGRP, S_IROTH,
-    S_IRUSR, S_ISGID, S_ISUID, S_ISVTX, S_IWGRP, S_IWOTH, S_IWUSR, S_IXGRP, S_IXOTH, S_IXUSR,
-    mkfifo, mode_t,
-};
 #[cfg(all(unix, not(target_os = "redox")))]
 pub use libc::{major, makedev, minor};
+#[cfg(unix)]
+use libc::{
+    mkfifo, mode_t, S_IFBLK, S_IFCHR, S_IFDIR, S_IFIFO, S_IFLNK, S_IFMT, S_IFREG, S_IFSOCK,
+    S_IRGRP, S_IROTH, S_IRUSR, S_ISGID, S_ISUID, S_ISVTX, S_IWGRP, S_IWOTH, S_IWUSR, S_IXGRP,
+    S_IXOTH, S_IXUSR,
+};
 use std::collections::HashSet;
 use std::collections::VecDeque;
 use std::env;
@@ -30,7 +30,7 @@ use std::io::{Error, ErrorKind, Result as IOResult};
 use std::os::fd::AsFd;
 #[cfg(unix)]
 use std::os::unix::fs::MetadataExt;
-use std::path::{Component, MAIN_SEPARATOR, Path, PathBuf};
+use std::path::{Component, Path, PathBuf, MAIN_SEPARATOR};
 #[cfg(target_os = "windows")]
 use winapi_util::AsHandleRef;
 
@@ -49,6 +49,7 @@ macro_rules! has {
 pub struct FileInformation(
     #[cfg(unix)] nix::sys::stat::FileStat,
     #[cfg(windows)] winapi_util::file::Information,
+    #[cfg(target_os = "wasi")] std::fs::Metadata,
 );
 
 impl FileInformation {
@@ -95,6 +96,12 @@ impl FileInformation {
             let file = open_options.read(true).open(path.as_ref())?;
             Self::from_file(&file)
         }
+        #[cfg(target_os = "wasi")]
+        {
+            // WASI doesn't have symlinks in the same way, just use metadata
+            let metadata = std::fs::metadata(path.as_ref())?;
+            Ok(Self(metadata))
+        }
     }
 
     pub fn file_size(&self) -> u64 {
@@ -106,6 +113,10 @@ impl FileInformation {
         #[cfg(target_os = "windows")]
         {
             self.0.file_size()
+        }
+        #[cfg(target_os = "wasi")]
+        {
+            self.0.len()
         }
     }
 
@@ -157,6 +168,8 @@ impl FileInformation {
         return self.0.st_nlink.try_into().unwrap();
         #[cfg(windows)]
         return self.0.number_of_links();
+        #[cfg(target_os = "wasi")]
+        return 1; // WASI doesn't expose nlink through standard Metadata
     }
 
     #[cfg(unix)]
@@ -183,6 +196,22 @@ impl PartialEq for FileInformation {
     }
 }
 
+#[cfg(target_os = "wasi")]
+impl PartialEq for FileInformation {
+    fn eq(&self, other: &Self) -> bool {
+        // WASI doesn't provide unique file identifiers through std::fs::Metadata
+        // Use size + modified time as an approximation
+        self.0.len() == other.0.len()
+            && self.0.is_file() == other.0.is_file()
+            && self.0.is_dir() == other.0.is_dir()
+            && match (self.0.modified(), other.0.modified()) {
+                (Ok(t1), Ok(t2)) => t1 == t2,
+                (Err(_), Err(_)) => true, // Both errors considered equal
+                _ => false,
+            }
+    }
+}
+
 impl Eq for FileInformation {}
 
 impl Hash for FileInformation {
@@ -196,6 +225,15 @@ impl Hash for FileInformation {
         {
             self.0.volume_serial_number().hash(state);
             self.0.file_index().hash(state);
+        }
+        #[cfg(target_os = "wasi")]
+        {
+            self.0.len().hash(state);
+            if let Ok(modified) = self.0.modified() {
+                modified.hash(state);
+            }
+            self.0.is_file().hash(state);
+            self.0.is_dir().hash(state);
         }
     }
 }
@@ -513,7 +551,11 @@ pub fn display_permissions_unix(mode: mode_t, display_file_type: bool) -> String
     result.push(if has!(mode, S_IRUSR) { 'r' } else { '-' });
     result.push(if has!(mode, S_IWUSR) { 'w' } else { '-' });
     result.push(if has!(mode, S_ISUID as mode_t) {
-        if has!(mode, S_IXUSR) { 's' } else { 'S' }
+        if has!(mode, S_IXUSR) {
+            's'
+        } else {
+            'S'
+        }
     } else if has!(mode, S_IXUSR) {
         'x'
     } else {
@@ -523,7 +565,11 @@ pub fn display_permissions_unix(mode: mode_t, display_file_type: bool) -> String
     result.push(if has!(mode, S_IRGRP) { 'r' } else { '-' });
     result.push(if has!(mode, S_IWGRP) { 'w' } else { '-' });
     result.push(if has!(mode, S_ISGID as mode_t) {
-        if has!(mode, S_IXGRP) { 's' } else { 'S' }
+        if has!(mode, S_IXGRP) {
+            's'
+        } else {
+            'S'
+        }
     } else if has!(mode, S_IXGRP) {
         'x'
     } else {
@@ -533,7 +579,11 @@ pub fn display_permissions_unix(mode: mode_t, display_file_type: bool) -> String
     result.push(if has!(mode, S_IROTH) { 'r' } else { '-' });
     result.push(if has!(mode, S_IWOTH) { 'w' } else { '-' });
     result.push(if has!(mode, S_ISVTX as mode_t) {
-        if has!(mode, S_IXOTH) { 't' } else { 'T' }
+        if has!(mode, S_IXOTH) {
+            't'
+        } else {
+            'T'
+        }
     } else if has!(mode, S_IXOTH) {
         'x'
     } else {
@@ -745,11 +795,18 @@ pub fn is_stdin_directory(stdin: &Stdin) -> bool {
         }
         false
     }
+
+    #[cfg(target_os = "wasi")]
+    {
+        // WASI doesn't provide a way to check if stdin is a directory
+        // Return false as a safe default
+        false
+    }
 }
 
 pub mod sane_blksize {
 
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(all(not(target_os = "windows"), not(target_os = "wasi")))]
     use std::os::unix::fs::MetadataExt;
     use std::{fs::metadata, path::Path};
 
@@ -776,9 +833,14 @@ pub mod sane_blksize {
         #[cfg(unix)] metadata: &std::fs::Metadata,
         #[cfg(not(unix))] _: &std::fs::Metadata,
     ) -> u64 {
-        #[cfg(not(target_os = "windows"))]
+        #[cfg(all(not(target_os = "windows"), not(target_os = "wasi")))]
         {
             sane_blksize(metadata.blksize())
+        }
+        #[cfg(target_os = "wasi")]
+        {
+            // WASI doesn't expose blksize through standard Metadata
+            DEFAULT
         }
 
         #[cfg(target_os = "windows")]
@@ -878,7 +940,7 @@ mod tests {
     #[cfg(unix)]
     use std::os::unix::fs::FileTypeExt;
     #[cfg(unix)]
-    use tempfile::{NamedTempFile, tempdir};
+    use tempfile::{tempdir, NamedTempFile};
 
     struct NormalizePathTestCase<'a> {
         path: &'a str,
