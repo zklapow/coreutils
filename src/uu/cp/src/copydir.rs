@@ -19,7 +19,7 @@ use indicatif::ProgressBar;
 use uucore::display::Quotable;
 use uucore::error::UIoError;
 use uucore::fs::{
-    FileInformation, MissingHandling, ResolveMode, canonicalize, path_ends_with_terminator,
+    canonicalize, path_ends_with_terminator, FileInformation, MissingHandling, ResolveMode,
 };
 use uucore::show;
 use uucore::translate;
@@ -27,8 +27,8 @@ use uucore::uio_error;
 use walkdir::{DirEntry, WalkDir};
 
 use crate::{
-    CopyMode, CopyResult, CpError, Options, aligned_ancestors, context_for, copy_attributes,
-    copy_file,
+    aligned_ancestors, context_for, copy_attributes, copy_file, CopyMode, CopyResult, CpError,
+    Options,
 };
 
 /// Ensure a Windows path starts with a `\\?`.

@@ -19,20 +19,20 @@ use std::{fmt, io};
 use uucore::fsxattr::copy_xattrs;
 use uucore::translate;
 
-use clap::{Arg, ArgAction, ArgMatches, Command, builder::ValueParser, value_parser};
+use clap::{builder::ValueParser, value_parser, Arg, ArgAction, ArgMatches, Command};
 use filetime::FileTime;
 use indicatif::{ProgressBar, ProgressStyle};
 use thiserror::Error;
 
 use platform::copy_on_write;
 use uucore::display::Quotable;
-use uucore::error::{UError, UResult, UUsageError, set_exit_code};
+use uucore::error::{set_exit_code, UError, UResult, UUsageError};
 #[cfg(unix)]
 use uucore::fs::make_fifo;
 use uucore::fs::{
-    FileInformation, MissingHandling, ResolveMode, are_hardlinks_to_same_file, canonicalize,
-    get_filename, is_symlink_loop, normalize_path, path_ends_with_terminator,
-    paths_refer_to_same_file,
+    are_hardlinks_to_same_file, canonicalize, get_filename, is_symlink_loop, normalize_path,
+    path_ends_with_terminator, paths_refer_to_same_file, FileInformation, MissingHandling,
+    ResolveMode,
 };
 use uucore::{backup_control, update_control};
 // These are exposed for projects (e.g. nushell) that want to create an `Options` value, which
@@ -1578,7 +1578,7 @@ fn file_mode_for_interactive_overwrite(
     {
         #[cfg(unix)]
         {
-            use libc::{S_IWUSR, mode_t};
+            use libc::{mode_t, S_IWUSR};
             use std::os::unix::prelude::MetadataExt;
 
             match path.metadata() {
@@ -1726,9 +1726,9 @@ pub(crate) fn copy_attributes(
     #[cfg(unix)]
     handle_preserve(&attributes.ownership, || -> CopyResult<()> {
         use std::os::unix::prelude::MetadataExt;
+        use uucore::perms::wrap_chown;
         use uucore::perms::Verbosity;
         use uucore::perms::VerbosityLevel;
-        use uucore::perms::wrap_chown;
 
         let dest_uid = source_metadata.uid();
         let dest_gid = source_metadata.gid();
@@ -1839,7 +1839,7 @@ fn symlink_file(
     dest: &Path,
     symlinked_files: &mut HashSet<FileInformation>,
 ) -> CopyResult<()> {
-    #[cfg(not(windows))]
+    #[cfg(unix)]
     {
         std::os::unix::fs::symlink(source, dest).map_err(|e| {
             CpError::IoErrContext(
@@ -1849,6 +1849,19 @@ fn symlink_file(
                            "source" => get_filename(source).unwrap_or("?").quote()),
             )
         })?;
+    }
+    #[cfg(target_os = "wasi")]
+    {
+        // WASI doesn't support symlinks in the same way
+        return Err(CpError::IoErrContext(
+            std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "symlinks not supported on WASI",
+            ),
+            translate!("cp-error-cannot-create-symlink",
+                       "dest" => get_filename(dest).unwrap_or("?").quote(),
+                       "source" => get_filename(source).unwrap_or("?").quote()),
+        ));
     }
     #[cfg(windows)]
     {
@@ -2834,7 +2847,7 @@ fn disk_usage_directory(p: &Path) -> io::Result<u64> {
 #[cfg(test)]
 mod tests {
 
-    use crate::{Attributes, Preserve, aligned_ancestors, localize_to_target};
+    use crate::{aligned_ancestors, localize_to_target, Attributes, Preserve};
     use std::path::Path;
 
     #[test]

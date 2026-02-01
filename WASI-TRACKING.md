@@ -66,8 +66,8 @@ Compile uutils/coreutils utilities for wasm32-wasip1 target and run them with wa
 
 | Utility | Status | Notes |
 |---------|--------|-------|
-| cp | ❌ | Complex - requires symlink/platform support |
-| mv | ❌ | Complex - requires EXDEV handling, rename symlinks |
+| cp | ✅ | Working! Symlinks return error (expected on WASI) |
+| mv | ✅ | Working with basic file/directory moves! |
 | rm | ✅ | Working, removes files and directories |
 | rmdir | ✅ | Working, removes empty directories |
 | mkdir | ✅ | Working, creates directories |

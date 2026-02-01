@@ -16,8 +16,8 @@ use uucore::translate;
 use uucore::mode::get_umask;
 
 use crate::{
-    CopyDebug, CopyResult, CpError, OffloadReflinkDebug, ReflinkMode, SparseDebug, SparseMode,
-    is_stream,
+    is_stream, CopyDebug, CopyResult, CpError, OffloadReflinkDebug, ReflinkMode, SparseDebug,
+    SparseMode,
 };
 
 /// Copies `source` to `dest` using copy-on-write if possible.
