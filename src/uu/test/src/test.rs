@@ -10,11 +10,13 @@ mod parser;
 
 use clap::Command;
 use error::{ParseError, ParseResult};
-use parser::{Operator, Symbol, UnaryOperator, parse};
+use parser::{parse, Operator, Symbol, UnaryOperator};
 use std::ffi::{OsStr, OsString};
 use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::MetadataExt;
+#[cfg(target_os = "wasi")]
+use std::os::wasi::fs::MetadataExt;
 use uucore::display::Quotable;
 use uucore::error::{UResult, USimpleError};
 use uucore::format_usage;
@@ -68,7 +70,11 @@ pub fn uumain(mut args: impl uucore::Args) -> UResult<()> {
 
     let result = parse(args).map(|mut stack| eval(&mut stack))??;
 
-    if result { Ok(()) } else { Err(1.into()) }
+    if result {
+        Ok(())
+    } else {
+        Err(1.into())
+    }
 }
 
 /// Evaluate a stack of Symbols, returning the result of the evaluation or

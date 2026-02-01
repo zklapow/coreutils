@@ -21,34 +21,76 @@ use std::time::{Duration, Instant};
 // SAFETY: These functions always succeed and return simple integers.
 
 /// `geteuid()` returns the effective user ID of the calling process.
+#[cfg(not(target_os = "wasi"))]
 pub fn geteuid() -> uid_t {
     unsafe { libc::geteuid() }
 }
 
+/// `geteuid()` stub for WASI (returns 0)
+#[cfg(target_os = "wasi")]
+pub fn geteuid() -> uid_t {
+    0
+}
+
 /// `getpgrp()` returns the process group ID of the calling process.
 /// It is a trivial wrapper over libc::getpgrp to "hide" the unsafe
+#[cfg(not(target_os = "wasi"))]
 pub fn getpgrp() -> pid_t {
     unsafe { libc::getpgrp() }
 }
 
+/// `getpgrp()` stub for WASI (returns 0)
+#[cfg(target_os = "wasi")]
+pub fn getpgrp() -> pid_t {
+    0
+}
+
 /// `getegid()` returns the effective group ID of the calling process.
+#[cfg(not(target_os = "wasi"))]
 pub fn getegid() -> gid_t {
     unsafe { libc::getegid() }
 }
 
+/// `getegid()` stub for WASI (returns 0)
+#[cfg(target_os = "wasi")]
+pub fn getegid() -> gid_t {
+    0
+}
+
 /// `getgid()` returns the real group ID of the calling process.
+#[cfg(not(target_os = "wasi"))]
 pub fn getgid() -> gid_t {
     unsafe { libc::getgid() }
 }
 
+/// `getgid()` stub for WASI (returns 0)
+#[cfg(target_os = "wasi")]
+pub fn getgid() -> gid_t {
+    0
+}
+
 /// `getuid()` returns the real user ID of the calling process.
+#[cfg(not(target_os = "wasi"))]
 pub fn getuid() -> uid_t {
     unsafe { libc::getuid() }
 }
 
+/// `getuid()` stub for WASI (returns 0)
+#[cfg(target_os = "wasi")]
+pub fn getuid() -> uid_t {
+    0
+}
+
 /// `getpid()` returns the pid of the calling process.
+#[cfg(not(target_os = "wasi"))]
 pub fn getpid() -> pid_t {
     unsafe { libc::getpid() }
+}
+
+/// `getpid()` stub for WASI (returns 1 as default PID)
+#[cfg(target_os = "wasi")]
+pub fn getpid() -> pid_t {
+    1
 }
 
 /// `getsid()` returns the session ID of the process with process ID pid.

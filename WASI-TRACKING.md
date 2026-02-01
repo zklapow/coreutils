@@ -43,22 +43,22 @@ Compile uutils/coreutils utilities for wasm32-wasip1 target and run them with wa
 
 | Utility | Status | Notes |
 |---------|--------|-------|
-| cut | ⬜ | Text field extraction |
-| paste | ⬜ | Merge lines |
-| join | ⬜ | Database-style join |
-| comm | ⬜ | Compare sorted files |
-| uniq | ⬜ | Remove duplicates |
-| tr | ⬜ | Character translation |
-| expand | ⬜ | Tab to spaces |
-| unexpand | ⬜ | Spaces to tab |
-| fold | ⬜ | Wrap lines |
-| fmt | ⬜ | Format paragraphs |
-| seq | ⬜ | Number sequences |
-| test | ⬜ | Conditionals |
-| printenv | ⬜ | Environment variables |
-| printf | ⬜ | Formatted output |
-| tac | ⬜ | Reverse cat |
-| tee | ⬜ | Pipe to file |
+| cut | ✅ | Working, field extraction |
+| paste | ✅ | Working, merge lines |
+| join | ✅ | Working, database-style join |
+| comm | ✅ | Working, compare sorted files |
+| uniq | ✅ | Working, remove duplicates |
+| tr | ✅ | Working, character translation |
+| expand | ✅ | Working, tab to spaces |
+| unexpand | ✅ | Working, spaces to tab |
+| fold | ✅ | Working, wrap lines |
+| fmt | ✅ | Working, format paragraphs |
+| seq | ✅ | Working, number sequences |
+| test | 🟡 | In progress - fixing MetadataExt imports |
+| printenv | ✅ | Working, environment variables |
+| printf | ✅ | Working, formatted output |
+| tac | ❌ | Uses memmap which doesn't work with stdin on WASI |
+| tee | ✅ | Working, pipe to file |
 
 ---
 
