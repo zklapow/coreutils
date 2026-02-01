@@ -7,6 +7,7 @@
 
 // spell-checker:ignore (vars) fperm srwx
 
+#[cfg(not(target_os = "wasi"))]
 use libc::umask;
 
 pub fn parse_numeric(fperm: u32, mut mode: &str, considering_dir: bool) -> Result<u32, String> {
@@ -170,29 +171,37 @@ pub fn parse(mode_string: &str, considering_dir: bool, umask: u32) -> Result<u32
 }
 
 pub fn get_umask() -> u32 {
-    // There's no portable way to read the umask without changing it.
-    // We have to replace it and then quickly set it back, hopefully before
-    // some other thread is affected.
-    // On modern Linux kernels the current umask could instead be read
-    // from /proc/self/status. But that's a lot of work.
-    // SAFETY: umask always succeeds and doesn't operate on memory. Races are
-    // possible but it can't violate Rust's guarantees.
-    let mask = unsafe { umask(0) };
-    unsafe { umask(mask) };
-    #[cfg(all(
-        not(target_os = "freebsd"),
-        not(target_vendor = "apple"),
-        not(target_os = "android"),
-        not(target_os = "redox")
-    ))]
-    return mask;
-    #[cfg(any(
-        target_os = "freebsd",
-        target_vendor = "apple",
-        target_os = "android",
-        target_os = "redox"
-    ))]
-    return mask as u32;
+    #[cfg(target_os = "wasi")]
+    {
+        // WASI doesn't have umask syscall, return 0 (no mask)
+        0
+    }
+    #[cfg(not(target_os = "wasi"))]
+    {
+        // There's no portable way to read the umask without changing it.
+        // We have to replace it and then quickly set it back, hopefully before
+        // some other thread is affected.
+        // On modern Linux kernels the current umask could instead be read
+        // from /proc/self/status. But that's a lot of work.
+        // SAFETY: umask always succeeds and doesn't operate on memory. Races are
+        // possible but it can't violate Rust's guarantees.
+        let mask = unsafe { umask(0) };
+        unsafe { umask(mask) };
+        #[cfg(all(
+            not(target_os = "freebsd"),
+            not(target_vendor = "apple"),
+            not(target_os = "android"),
+            not(target_os = "redox")
+        ))]
+        return mask;
+        #[cfg(any(
+            target_os = "freebsd",
+            target_vendor = "apple",
+            target_os = "android",
+            target_os = "redox"
+        ))]
+        return mask as u32;
+    }
 }
 
 #[cfg(test)]

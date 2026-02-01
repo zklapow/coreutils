@@ -66,18 +66,18 @@ Compile uutils/coreutils utilities for wasm32-wasip1 target and run them with wa
 
 | Utility | Status | Notes |
 |---------|--------|-------|
-| cp | ⬜ | File copy |
-| mv | ⬜ | Move files |
-| rm | ⬜ | Remove files |
-| rmdir | ⬜ | Remove directories |
-| mkdir | ⬜ | Make directories |
-| ln | ⬜ | Create links |
-| link | ⬜ | Hard links |
-| date | ⬜ | Date/time display |
-| du | ⬜ | Disk usage |
-| df | ⬜ | Disk free |
-| chmod | ⬜ | Change permissions |
-| chown | ⬜ | Change owner |
+| cp | ❌ | Complex - requires symlink/platform support |
+| mv | ❌ | Complex - requires EXDEV handling, rename symlinks |
+| rm | ✅ | Working, removes files and directories |
+| rmdir | ✅ | Working, removes empty directories |
+| mkdir | ✅ | Working, creates directories |
+| ln | ❌ | Symlinks not supported on WASI |
+| link | ❌ | Hard links not supported on WASI |
+| date | ✅ | Working, shows current date/time |
+| du | ❌ | Requires device ID support (MetadataExt) |
+| df | ❌ | Returns empty list on WASI (no mount info) |
+| chmod | ❌ | Requires permission support |
+| chown | ❌ | Requires permission support |
 
 ---
 

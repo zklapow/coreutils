@@ -767,6 +767,15 @@ pub fn path_ends_with_terminator(path: &Path) -> bool {
         .is_some_and(|wide| wide == b'/'.into() || wide == b'\\'.into())
 }
 
+#[cfg(target_os = "wasi")]
+pub fn path_ends_with_terminator(path: &Path) -> bool {
+    // WASI uses forward slashes like Unix
+    path.as_os_str()
+        .as_encoded_bytes()
+        .last()
+        .is_some_and(|&byte| byte == b'/')
+}
+
 /// Checks if the standard input (stdin) is a directory.
 ///
 /// # Arguments
