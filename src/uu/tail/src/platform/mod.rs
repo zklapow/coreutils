@@ -5,17 +5,23 @@
 
 #[cfg(unix)]
 pub use self::unix::{
-    Pid,
-    ProcessChecker,
     //stdin_is_bad_fd, stdin_is_pipe_or_fifo, supports_pid_checks, Pid, ProcessChecker,
     supports_pid_checks,
+    Pid,
+    ProcessChecker,
 };
 
 #[cfg(windows)]
-pub use self::windows::{Pid, ProcessChecker, supports_pid_checks};
+pub use self::windows::{supports_pid_checks, Pid, ProcessChecker};
+
+#[cfg(target_os = "wasi")]
+pub use self::wasi::{supports_pid_checks, Pid, ProcessChecker};
 
 #[cfg(unix)]
 mod unix;
 
 #[cfg(windows)]
 mod windows;
+
+#[cfg(target_os = "wasi")]
+mod wasi;

@@ -179,7 +179,11 @@ impl MetadataExtTail for Metadata {
         Ok(other.len() < self.len() && other.modified()? != self.modified()?)
     }
 
-    fn file_id_eq(&self, #[cfg(unix)] other: &Metadata, #[cfg(not(unix))] _: &Metadata) -> bool {
+    fn file_id_eq(
+        &self,
+        #[cfg(unix)] other: &Metadata,
+        #[cfg(not(unix))] other: &Metadata,
+    ) -> bool {
         #[cfg(unix)]
         {
             self.ino().eq(&other.ino())
@@ -196,6 +200,16 @@ impl MetadataExtTail for Metadata {
             //     }
             // }
             false
+        }
+        #[cfg(target_os = "wasi")]
+        {
+            // WASI doesn't provide inode numbers through standard Metadata
+            // Compare by file size and modified time as a fallback
+            self.len() == other.len()
+                && match (self.modified(), other.modified()) {
+                    (Ok(t1), Ok(t2)) => t1 == t2,
+                    _ => false,
+                }
         }
     }
 }

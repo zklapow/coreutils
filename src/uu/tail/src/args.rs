@@ -6,14 +6,14 @@
 // spell-checker:ignore (ToDO) kqueue Signum
 
 use crate::paths::Input;
-use crate::{Quotable, parse, platform};
-use clap::{Arg, ArgAction, ArgMatches, Command, value_parser};
+use crate::{parse, platform, Quotable};
+use clap::{value_parser, Arg, ArgAction, ArgMatches, Command};
 use same_file::Handle;
 use std::ffi::OsString;
 use std::io::IsTerminal;
 use std::time::Duration;
 use uucore::error::{UResult, USimpleError, UUsageError};
-use uucore::parser::parse_signed_num::{SignPrefix, parse_signed_num_max};
+use uucore::parser::parse_signed_num::{parse_signed_num_max, SignPrefix};
 use uucore::parser::parse_size::ParseSizeError;
 use uucore::parser::parse_time;
 use uucore::parser::shortcut_value_parser::ShortcutValueParser;
@@ -447,6 +447,8 @@ pub fn uu_app() -> Command {
     let polling_help = translate!("tail-help-polling-unix");
     #[cfg(target_os = "windows")]
     let polling_help = translate!("tail-help-polling-windows");
+    #[cfg(target_os = "wasi")]
+    let polling_help = translate!("tail-help-polling-unix");
 
     Command::new(uucore::util_name())
         .version(uucore::crate_version!())
