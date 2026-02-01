@@ -187,3 +187,65 @@ macro_rules! show_warning_caps(
         eprintln!($($args)+);
     })
 );
+
+/// Print to stdout with output redirection support.
+///
+/// Use this macro instead of `print!` when you want utilities to support
+/// output capture for integration with tools like brush.
+#[macro_export]
+macro_rules! output_print(
+    ($($args:tt)*) => ({
+        use std::io::Write;
+        let mut stdout = $crate::output::stdout();
+        let _ = write!(stdout, $($args)*);
+    })
+);
+
+/// Print to stdout with newline and output redirection support.
+///
+/// Use this macro instead of `println!` when you want utilities to support
+/// output capture for integration with tools like brush.
+#[macro_export]
+macro_rules! output_println(
+    ($($args:tt)*) => ({
+        use std::io::Write;
+        let mut stdout = $crate::output::stdout();
+        let _ = writeln!(stdout, $($args)*);
+    });
+    () => ({
+        use std::io::Write;
+        let mut stdout = $crate::output::stdout();
+        let _ = writeln!(stdout);
+    })
+);
+
+/// Print to stderr with output redirection support.
+///
+/// Use this macro instead of `eprint!` when you want utilities to support
+/// output capture for integration with tools like brush.
+#[macro_export]
+macro_rules! output_eprint(
+    ($($args:tt)*) => ({
+        use std::io::Write;
+        let mut stderr = $crate::output::stderr();
+        let _ = write!(stderr, $($args)*);
+    })
+);
+
+/// Print to stderr with newline and output redirection support.
+///
+/// Use this macro instead of `eprintln!` when you want utilities to support
+/// output capture for integration with tools like brush.
+#[macro_export]
+macro_rules! output_eprintln(
+    ($($args:tt)*) => ({
+        use std::io::Write;
+        let mut stderr = $crate::output::stderr();
+        let _ = writeln!(stderr, $($args)*);
+    });
+    () => ({
+        use std::io::Write;
+        let mut stderr = $crate::output::stderr();
+        let _ = writeln!(stderr);
+    })
+);

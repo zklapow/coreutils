@@ -7,9 +7,9 @@ use clap::builder::ValueParser;
 use clap::{Arg, ArgAction, Command};
 use std::env;
 use std::ffi::{OsStr, OsString};
-use std::io::{self, StdoutLock, Write};
+use std::io::Write;
 use uucore::error::UResult;
-use uucore::format::{FormatChar, OctalParsing, parse_escape_only};
+use uucore::format::{parse_escape_only, FormatChar, OctalParsing};
 use uucore::{format_usage, os_str_as_bytes};
 
 use uucore::translate;
@@ -166,7 +166,7 @@ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
             uu_app().print_help()?;
             return Ok(());
         } else if first_arg == "--version" && args.peek().is_none() {
-            print!("{}", uu_app().render_version());
+            uucore::output_print!("{}", uu_app().render_version());
             return Ok(());
         }
 
@@ -177,7 +177,8 @@ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
         (Box::new(args), Options::default())
     };
 
-    execute(&mut io::stdout().lock(), args, options)?;
+    let mut stdout = uucore::output::stdout();
+    execute(&mut stdout, args, options)?;
 
     Ok(())
 }
@@ -225,7 +226,7 @@ pub fn uu_app() -> Command {
 }
 
 fn execute(
-    stdout: &mut StdoutLock,
+    stdout: &mut dyn Write,
     args: impl Iterator<Item = OsString>,
     options: Options,
 ) -> UResult<()> {
