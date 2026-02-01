@@ -130,7 +130,11 @@ impl HardlinkTracker {
             Err(e) => {
                 // Gracefully handle metadata errors by logging and continuing without hardlink tracking
                 if options.verbose {
-                    eprintln!("warning: cannot get metadata for {}: {}", source.quote(), e);
+                    uucore::output_eprintln!(
+                        "warning: cannot get metadata for {}: {}",
+                        source.quote(),
+                        e
+                    );
                 }
                 return Ok(None);
             }
@@ -148,7 +152,7 @@ impl HardlinkTracker {
 
             if has_hardlinks {
                 if options.verbose {
-                    eprintln!(
+                    uucore::output_eprintln!(
                         "preserving hardlink {} -> {} (hardlinked)",
                         source.quote(),
                         existing_path.quote()
@@ -187,7 +191,7 @@ impl HardlinkGroupScanner {
             if let Err(e) = self.scan_single_path(file) {
                 if options.verbose {
                     // Only show warnings for verbose mode
-                    eprintln!("warning: failed to scan {}: {}", file.quote(), e);
+                    uucore::output_eprintln!("warning: failed to scan {}: {}", file.quote(), e);
                 }
                 // For non-verbose mode, silently continue for missing files
                 // This provides graceful degradation - we'll lose hardlink info for this file
@@ -200,9 +204,10 @@ impl HardlinkGroupScanner {
         if options.verbose {
             let stats = self.stats();
             if stats.total_groups > 0 {
-                eprintln!(
+                uucore::output_eprintln!(
                     "found {} hardlink groups with {} total files",
-                    stats.total_groups, stats.total_files
+                    stats.total_groups,
+                    stats.total_files
                 );
             }
         }

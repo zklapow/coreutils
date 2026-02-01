@@ -12,7 +12,7 @@ use std::fs::{read_dir, remove_dir};
 use std::io;
 use std::path::Path;
 use uucore::display::Quotable;
-use uucore::error::{UResult, set_exit_code, strip_errno};
+use uucore::error::{set_exit_code, strip_errno, UResult};
 use uucore::translate;
 
 use uucore::{format_usage, show_error, util_name};
@@ -112,7 +112,7 @@ fn remove(mut path: &Path, opts: Opts) -> Result<(), Error<'_>> {
 
 fn remove_single(path: &Path, opts: Opts) -> Result<(), Error<'_>> {
     if opts.verbose {
-        println!(
+        uucore::output_println!(
             "{}",
             translate!("rmdir-verbose-removing-directory", "util_name" => util_name(), "path" => path.quote())
         );

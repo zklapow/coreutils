@@ -28,6 +28,7 @@ uucore = { workspace = true, features = [
   "entries",
   "fs",
   "fsxattr",
+  "output",
   "parser",
   "perms",
   "mode",

@@ -6,11 +6,11 @@
 // spell-checker:ignore (path) eacces inacc rm-r4 unlinkat fstatat
 
 use clap::builder::{PossibleValue, ValueParser};
-use clap::{Arg, ArgAction, Command, parser::ValueSource};
+use clap::{parser::ValueSource, Arg, ArgAction, Command};
 use indicatif::{ProgressBar, ProgressStyle};
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, Metadata};
-use std::io::{self, IsTerminal, stdin};
+use std::io::{self, stdin, IsTerminal};
 use std::ops::BitOr;
 #[cfg(unix)]
 use std::os::unix::ffi::OsStrExt;
@@ -23,7 +23,7 @@ use uucore::display::Quotable;
 use uucore::error::{FromIo, UError, UResult};
 use uucore::parser::shortcut_value_parser::ShortcutValueParser;
 use uucore::translate;
-use uucore::{format_usage, os_str_as_bytes, prompt_yes, show_error};
+use uucore::{format_usage, os_str_as_bytes, output_print, prompt_yes, show_error};
 
 mod platform;
 #[cfg(all(unix, not(target_os = "redox")))]
@@ -54,7 +54,7 @@ impl UError for RmError {}
 /// Helper function to print verbose message for removed file
 fn verbose_removed_file(path: &Path, options: &Options) {
     if options.verbose {
-        println!(
+        output_print!(
             "{}",
             translate!("rm-verbose-removed", "file" => normalize(path).quote())
         );
@@ -64,7 +64,7 @@ fn verbose_removed_file(path: &Path, options: &Options) {
 /// Helper function to print verbose message for removed directory
 fn verbose_removed_directory(path: &Path, options: &Options) {
     if options.verbose {
-        println!(
+        output_print!(
             "{}",
             translate!("rm-verbose-removed-directory", "file" => normalize(path).quote())
         );

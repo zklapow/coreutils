@@ -447,7 +447,7 @@ impl Display for SparseDebug {
 /// no hard link or symbolic link is required, and data copy is required.
 /// It prints the debug information of the offload, reflink, and sparse detection actions.
 fn show_debug(copy_debug: &CopyDebug) {
-    println!(
+    uucore::output_println!(
         "{}",
         translate!("cp-debug-copy-offload", "offload" => copy_debug.offload, "reflink" => copy_debug.reflink, "sparse" => copy_debug.sparse_detection)
     );
@@ -1618,7 +1618,10 @@ impl OverwriteMode {
         match *self {
             Self::NoClobber => {
                 if debug {
-                    println!("{}", translate!("cp-debug-skipped", "path" => path.quote()));
+                    uucore::output_println!(
+                        "{}",
+                        translate!("cp-debug-skipped", "path" => path.quote())
+                    );
                 }
                 Err(CpError::Skipped(false))
             }
@@ -1968,7 +1971,7 @@ fn handle_existing_dest(
 
     if options.update == UpdateMode::None {
         if options.debug {
-            println!("skipped {}", dest.quote());
+            uucore::output_println!("skipped {}", dest.quote());
         }
         return Err(CpError::Skipped(false));
     }
@@ -2073,7 +2076,7 @@ fn delete_path(path: &Path, options: &Options) -> CopyResult<()> {
     match fs::remove_file(path) {
         Ok(()) => {
             if options.verbose {
-                println!(
+                uucore::output_println!(
                     "{}",
                     translate!("cp-verbose-removed", "path" => path.quote())
                 );
@@ -2154,14 +2157,14 @@ fn print_paths(parents: bool, source: &Path, dest: &Path) {
         //     a/b -> d/a/b
         //
         for (x, y) in aligned_ancestors(source, dest) {
-            println!(
+            uucore::output_println!(
                 "{}",
                 translate!("cp-verbose-created-directory", "source" => x.display(), "dest" => y.display())
             );
         }
     }
 
-    println!("{}", context_for(source, dest));
+    uucore::output_println!("{}", context_for(source, dest));
 }
 
 /// Handles the copy mode for a file copy operation.
@@ -2258,7 +2261,7 @@ fn handle_copy_mode(
                     }
                     UpdateMode::None => {
                         if options.debug {
-                            println!("skipped {}", dest.quote());
+                            uucore::output_println!("skipped {}", dest.quote());
                         }
 
                         return Ok(PerformedAction::Skipped);

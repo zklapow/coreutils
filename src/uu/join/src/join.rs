@@ -7,22 +7,23 @@
 
 use clap::builder::ValueParser;
 use clap::{Arg, ArgAction, Command};
-use memchr::{Memchr3, memchr_iter, memmem::Finder};
+use memchr::{memchr_iter, memmem::Finder, Memchr3};
 use std::cmp::Ordering;
 use std::ffi::OsString;
 use std::fs::File;
-use std::io::{BufRead, BufReader, BufWriter, Split, Stdin, Write, stdin, stdout};
+use std::io::{stdin, BufRead, BufReader, BufWriter, Split, Stdin, Write};
 use std::num::IntErrorKind;
 #[cfg(unix)]
 use std::os::unix::ffi::OsStrExt;
 use thiserror::Error;
 use uucore::display::Quotable;
-use uucore::error::{FromIo, UError, UResult, USimpleError, set_exit_code};
+use uucore::error::{set_exit_code, FromIo, UError, UResult, USimpleError};
 use uucore::format_usage;
 use uucore::i18n::collator::{
-    AlternateHandling, CollatorOptions, locale_cmp, should_use_locale_collation, try_init_collator,
+    locale_cmp, should_use_locale_collation, try_init_collator, AlternateHandling, CollatorOptions,
 };
 use uucore::line_ending::LineEnding;
+use uucore::output::stdout;
 use uucore::translate;
 
 #[derive(Debug, Error)]
@@ -650,7 +651,7 @@ impl<'a> State<'a> {
                 if input.check_order == CheckOrder::Enabled {
                     return Err(JoinError::UnorderedInput(err_msg));
                 }
-                eprintln!("{}: {err_msg}", uucore::execution_phrase());
+                uucore::output_eprintln!("{}: {err_msg}", uucore::execution_phrase());
                 self.has_failed = true;
             }
 
@@ -1096,7 +1097,7 @@ fn exec<Sep: Separator>(
     writer.flush()?;
 
     if state1.has_failed || state2.has_failed {
-        eprintln!(
+        uucore::output_eprintln!(
             "{}: {}",
             uucore::execution_phrase(),
             translate!("join-error-input-not-sorted")

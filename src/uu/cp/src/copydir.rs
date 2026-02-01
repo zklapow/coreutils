@@ -198,7 +198,7 @@ impl Entry {
                 && !exists(context.target).is_ok_and(identity)
             {
                 if let Err(e) = fs::create_dir_all(context.target) {
-                    eprintln!(
+                    uucore::output_eprintln!(
                         "{}",
                         translate!("cp-error-failed-to-create-directory", "error" => e)
                     );
@@ -271,7 +271,7 @@ fn copy_direntry(
                 Some(&entry.source_absolute),
             )?;
             if options.verbose {
-                println!(
+                uucore::output_println!(
                     "{}",
                     context_for(&entry.source_relative, &entry.local_to_target)
                 );
@@ -392,7 +392,7 @@ pub(crate) fn copy_directory(
                 //     a/b -> d/a/b
                 //
                 for (x, y) in aligned_ancestors(root, &target.join(root)) {
-                    println!("{} -> {}", x.display(), y.display());
+                    uucore::output_println!("{} -> {}", x.display(), y.display());
                 }
             }
 

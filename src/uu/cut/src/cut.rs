@@ -6,15 +6,18 @@
 // spell-checker:ignore (ToDO) delim sourcefiles
 
 use bstr::io::BufReadExt;
-use clap::{Arg, ArgAction, ArgMatches, Command, builder::ValueParser};
+use clap::{builder::ValueParser, Arg, ArgAction, ArgMatches, Command};
 use std::ffi::OsString;
 use std::fs::File;
-use std::io::{BufRead, BufReader, BufWriter, IsTerminal, Read, Write, stdin, stdout};
+use std::io::{
+    stdin, stdout as std_stdout, BufRead, BufReader, BufWriter, IsTerminal, Read, Write,
+};
 use std::path::Path;
 use uucore::display::Quotable;
-use uucore::error::{FromIo, UResult, USimpleError, set_exit_code};
+use uucore::error::{set_exit_code, FromIo, UResult, USimpleError};
 use uucore::line_ending::LineEnding;
 use uucore::os_str_as_bytes;
+use uucore::output::stdout;
 
 use self::searcher::Searcher;
 use matcher::{ExactMatcher, Matcher, WhitespaceMatcher};
@@ -349,10 +352,10 @@ fn cut_files(mut filenames: Vec<OsString>, mode: &Mode) {
         filenames.push(OsString::from("-"));
     }
 
-    let mut out: Box<dyn Write> = if stdout().is_terminal() {
-        Box::new(stdout())
+    let mut out: Box<dyn Write> = if std_stdout().is_terminal() {
+        Box::new(stdout().lock())
     } else {
-        Box::new(BufWriter::new(stdout())) as Box<dyn Write>
+        Box::new(BufWriter::new(stdout().lock())) as Box<dyn Write>
     };
 
     for filename in &filenames {
@@ -381,25 +384,22 @@ fn cut_files(mut filenames: Vec<OsString>, mode: &Mode) {
                 continue;
             }
 
-            show_if_err!(
-                File::open(path)
-                    .map_err_context(|| filename.maybe_quote().to_string())
-                    .and_then(|file| {
-                        match &mode {
-                            Mode::Bytes(ranges, opts) | Mode::Characters(ranges, opts) => {
-                                cut_bytes(file, &mut out, ranges, opts)
-                            }
-                            Mode::Fields(ranges, opts) => cut_fields(file, &mut out, ranges, opts),
+            show_if_err!(File::open(path)
+                .map_err_context(|| filename.maybe_quote().to_string())
+                .and_then(|file| {
+                    match &mode {
+                        Mode::Bytes(ranges, opts) | Mode::Characters(ranges, opts) => {
+                            cut_bytes(file, &mut out, ranges, opts)
                         }
-                    })
-            );
+                        Mode::Fields(ranges, opts) => cut_fields(file, &mut out, ranges, opts),
+                    }
+                }));
         }
     }
 
-    show_if_err!(
-        out.flush()
-            .map_err_context(|| translate!("cut-error-write-error"))
-    );
+    show_if_err!(out
+        .flush()
+        .map_err_context(|| translate!("cut-error-write-error")));
 }
 
 /// Get delimiter and output delimiter from `-d`/`--delimiter` and `--output-delimiter` options respectively

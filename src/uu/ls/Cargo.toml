@@ -32,6 +32,21 @@ hostname = { workspace = true }
 
 [target.'cfg(target_os = "wasi")'.dependencies]
 # hostname crate not supported on WASI, hyperlink feature disabled
+uucore = { workspace = true, features = [
+  "colors",
+  "entries",
+  "format",
+  "fs",
+  "fsext",
+  "output",
+  "parser-size",
+  "parser-glob",
+  "quoting-style",
+  "time",
+  "version-cmp",
+] }
+uutils_term_grid = { workspace = true }
+fluent = { workspace = true }
 
 [target.'cfg(unix)'.dependencies]
 selinux = { workspace = true, optional = true }

@@ -8,14 +8,15 @@
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use std::ffi::OsString;
 use std::fs::File;
-use std::io::{BufRead, BufReader, BufWriter, Read, Write, stdin, stdout};
+use std::io::{stdin, BufRead, BufReader, BufWriter, Read, Write};
 use std::num::IntErrorKind;
 use std::path::Path;
 use std::str::from_utf8;
 use thiserror::Error;
 use unicode_width::UnicodeWidthChar;
 use uucore::display::Quotable;
-use uucore::error::{FromIo, UError, UResult, USimpleError, set_exit_code};
+use uucore::error::{set_exit_code, FromIo, UError, UResult, USimpleError};
+use uucore::output::stdout;
 use uucore::translate;
 use uucore::{format_usage, show};
 
@@ -399,11 +400,7 @@ fn classify_char(buf: &[u8], byte: usize, utf8: bool) -> (CharType, usize, usize
 
 /// Write spaces for a tab expansion.
 #[inline]
-fn write_tab_spaces(
-    output: &mut BufWriter<std::io::Stdout>,
-    nts: usize,
-    tspaces: &str,
-) -> std::io::Result<()> {
+fn write_tab_spaces(output: &mut dyn Write, nts: usize, tspaces: &str) -> std::io::Result<()> {
     if nts <= tspaces.len() {
         output.write_all(&tspaces.as_bytes()[..nts])
     } else {
@@ -413,7 +410,7 @@ fn write_tab_spaces(
 
 fn expand_line(
     buf: &mut Vec<u8>,
-    output: &mut BufWriter<std::io::Stdout>,
+    output: &mut dyn Write,
     tabstops: &[usize],
     options: &Options,
 ) -> std::io::Result<()> {
@@ -480,11 +477,7 @@ fn expand_line(
     Ok(())
 }
 
-fn expand_file(
-    file: &OsString,
-    output: &mut BufWriter<std::io::Stdout>,
-    options: &Options,
-) -> UResult<()> {
+fn expand_file(file: &OsString, output: &mut dyn Write, options: &Options) -> UResult<()> {
     let mut buf = Vec::new();
     let mut input = open(file)?;
     let ts = options.tabstops.as_ref();
@@ -521,8 +514,8 @@ fn expand(options: &Options) -> UResult<()> {
 mod tests {
     use crate::is_digit_or_comma;
 
-    use super::RemainingMode;
     use super::next_tabstop;
+    use super::RemainingMode;
 
     #[test]
     fn test_next_tabstop_remaining_mode_none() {

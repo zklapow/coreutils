@@ -22,7 +22,7 @@ clap = { workspace = true }
 fluent = { workspace = true }
 libc = { workspace = true }
 thiserror = { workspace = true }
-uucore = { workspace = true, features = ["process"] }
+uucore = { workspace = true, features = ["process", "output"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }

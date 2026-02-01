@@ -2209,7 +2209,7 @@ pub fn list(locs: Vec<&Path>, config: &Config) -> UResult<()> {
     let initial_locs_len = locs.len();
 
     let mut state = ListState {
-        out: BufWriter::new(stdout()),
+        out: BufWriter::new(Box::new(stdout())),
         style_manager: config.color.as_ref().map(StyleManager::new),
         #[cfg(unix)]
         uid_cache: HashMap::default(),

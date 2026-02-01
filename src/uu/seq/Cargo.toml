@@ -28,6 +28,7 @@ uucore = { workspace = true, features = [
   "extendedbigdecimal",
   "fast-inc",
   "format",
+  "output",
   "parser",
   "quoting-style",
   "signals",

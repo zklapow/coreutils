@@ -7,7 +7,7 @@ use clap::{Arg, ArgAction, Command};
 use std::cell::{OnceCell, RefCell};
 use std::ffi::OsString;
 use std::fs::File;
-use std::io::{BufRead, BufReader, Stdin, Write, stdin, stdout};
+use std::io::{stdin, BufRead, BufReader, Stdin, Write};
 use std::iter::Cycle;
 use std::path::Path;
 use std::rc::Rc;
@@ -109,7 +109,7 @@ fn paste(
         input_source_vec.push(input_source);
     }
 
-    let mut stdout = stdout().lock();
+    let mut stdout = uucore::output::stdout().lock();
 
     let line_ending_byte = u8::from(line_ending);
     let line_ending_byte_array_ref = &[line_ending_byte];

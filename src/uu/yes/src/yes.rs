@@ -9,6 +9,7 @@ use clap::{builder::ValueParser, Arg, ArgAction, Command};
 use std::error::Error;
 use std::ffi::OsString;
 use std::io;
+use std::io::Write;
 use uucore::error::{UResult, USimpleError};
 use uucore::format_usage;
 use uucore::translate;

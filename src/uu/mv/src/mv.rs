@@ -27,23 +27,23 @@ use std::os::unix;
 use std::os::unix::fs::{FileTypeExt, PermissionsExt};
 #[cfg(windows)]
 use std::os::windows;
-use std::path::{Path, PathBuf, absolute};
+use std::path::{absolute, Path, PathBuf};
 
 #[cfg(unix)]
 use crate::hardlink::{
-    HardlinkGroupScanner, HardlinkOptions, HardlinkTracker, create_hardlink_context,
-    with_optional_hardlink_context,
+    create_hardlink_context, with_optional_hardlink_context, HardlinkGroupScanner, HardlinkOptions,
+    HardlinkTracker,
 };
 use uucore::backup_control::{self, source_is_target_backup};
 use uucore::display::Quotable;
-use uucore::error::{FromIo, UResult, USimpleError, UUsageError, set_exit_code};
+use uucore::error::{set_exit_code, FromIo, UResult, USimpleError, UUsageError};
 #[cfg(unix)]
 use uucore::fs::display_permissions_unix;
 #[cfg(unix)]
 use uucore::fs::make_fifo;
 use uucore::fs::{
-    MissingHandling, ResolveMode, are_hardlinks_or_one_way_symlink_to_same_file,
-    are_hardlinks_to_same_file, canonicalize, path_ends_with_terminator,
+    are_hardlinks_or_one_way_symlink_to_same_file, are_hardlinks_to_same_file, canonicalize,
+    path_ends_with_terminator, MissingHandling, ResolveMode,
 };
 #[cfg(all(unix, not(any(target_os = "macos", target_os = "redox"))))]
 use uucore::fsxattr;
@@ -589,11 +589,11 @@ fn move_files_into_dir(files: &[PathBuf], target_dir: &Path, options: &Options) 
         // Pre-scan files if needed
         if let Err(e) = scanner.scan_files(files, &hardlink_options) {
             if hardlink_options.verbose {
-                eprintln!("mv: warning: failed to scan files for hardlinks: {e}");
-                eprintln!("mv: continuing without hardlink preservation");
+                uucore::output_eprintln!("mv: warning: failed to scan files for hardlinks: {e}");
+                uucore::output_eprintln!("mv: continuing without hardlink preservation");
             } else {
                 // Show warning in non-verbose mode for serious errors
-                eprintln!(
+                uucore::output_eprintln!(
                     "mv: warning: hardlink scanning failed, continuing without hardlink preservation"
                 );
             }
@@ -713,7 +713,10 @@ fn rename(
     if to.exists() {
         if opts.update == UpdateMode::None {
             if opts.debug {
-                println!("{}", translate!("mv-debug-skipped", "target" => to.quote()));
+                uucore::output_println!(
+                    "{}",
+                    translate!("mv-debug-skipped", "target" => to.quote())
+                );
             }
             return Ok(());
         }
@@ -732,7 +735,10 @@ fn rename(
         match opts.overwrite {
             OverwriteMode::NoClobber => {
                 if opts.debug {
-                    println!("{}", translate!("mv-debug-skipped", "target" => to.quote()));
+                    uucore::output_println!(
+                        "{}",
+                        translate!("mv-debug-skipped", "target" => to.quote())
+                    );
                 }
                 return Ok(());
             }
@@ -798,9 +804,9 @@ fn rename(
 
         match display_manager {
             Some(pb) => pb.suspend(|| {
-                println!("{message}");
+                uucore::output_println!("{message}");
             }),
-            None => println!("{message}"),
+            None => uucore::output_println!("{message}"),
         }
     }
     Ok(())
@@ -1068,9 +1074,9 @@ fn copy_dir_contents_recursive(
                 let message = translate!("mv-verbose-renamed", "from" => from_path.quote(), "to" => to_path.quote());
                 match display_manager {
                     Some(pb) => pb.suspend(|| {
-                        println!("{message}");
+                        uucore::output_println!("{message}");
                     }),
-                    None => println!("{message}"),
+                    None => uucore::output_println!("{message}"),
                 }
             }
 
@@ -1112,9 +1118,9 @@ fn copy_dir_contents_recursive(
                 let message = translate!("mv-verbose-renamed", "from" => from_path.quote(), "to" => to_path.quote());
                 match display_manager {
                     Some(pb) => pb.suspend(|| {
-                        println!("{message}");
+                        uucore::output_println!("{message}");
                     }),
-                    None => println!("{message}"),
+                    None => uucore::output_println!("{message}"),
                 }
             }
         }

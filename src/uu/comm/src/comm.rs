@@ -7,8 +7,8 @@
 
 use std::cmp::Ordering;
 use std::ffi::OsString;
-use std::fs::{File, metadata};
-use std::io::{self, BufRead, BufReader, BufWriter, Read, StdinLock, Write, stdin};
+use std::fs::{metadata, File};
+use std::io::{self, stdin, BufRead, BufReader, Read, StdinLock, Write};
 use std::path::Path;
 use uucore::display::Quotable;
 use uucore::error::{FromIo, UResult, USimpleError};
@@ -114,7 +114,7 @@ impl OrderChecker {
 
         let is_ordered = *current_line >= *self.last_line;
         if !is_ordered && !self.has_error {
-            eprintln!(
+            uucore::output_eprintln!(
                 "{}",
                 translate!("comm-error-file-not-sorted", "file_num" => self.file_num.as_str())
             );
@@ -208,7 +208,7 @@ fn comm(
     let delim_col_2 = delim.repeat(width_col_1);
     let delim_col_3 = delim.repeat(width_col_1 + width_col_2);
 
-    let mut writer = BufWriter::new(io::stdout().lock());
+    let mut writer = uucore::output::stdout().lock();
 
     let ra = &mut Vec::new();
     let mut na = a
@@ -314,7 +314,7 @@ fn comm(
     if should_check_order && (checker1.has_error || checker2.has_error) {
         // Print the input error message once at the end
         if input_error {
-            eprintln!("{}", translate!("comm-error-input-not-sorted"));
+            uucore::output_eprintln!("{}", translate!("comm-error-input-not-sorted"));
         }
         Err(USimpleError::new(1, ""))
     } else {

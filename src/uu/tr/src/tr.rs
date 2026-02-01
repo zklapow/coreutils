@@ -7,14 +7,14 @@ mod operation;
 mod simd;
 mod unicode_table;
 
-use clap::{Arg, ArgAction, Command, value_parser};
+use clap::{value_parser, Arg, ArgAction, Command};
 use operation::{
-    DeleteOperation, Sequence, SqueezeOperation, SymbolTranslator, TranslateOperation,
-    flush_output, translate_input,
+    flush_output, translate_input, DeleteOperation, Sequence, SqueezeOperation, SymbolTranslator,
+    TranslateOperation,
 };
 use simd::process_input;
 use std::ffi::OsString;
-use std::io::{stdin, stdout};
+use std::io::stdin;
 use uucore::display::Quotable;
 use uucore::error::{UResult, USimpleError, UUsageError};
 use uucore::fs::is_stdin_directory;
@@ -98,7 +98,7 @@ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
 
     let stdin = stdin();
     let mut locked_stdin = stdin.lock();
-    let mut locked_stdout = stdout().lock();
+    let mut locked_stdout = uucore::output::stdout().lock();
 
     // According to the man page: translating only happens if deleting or if a second set is given
     let translating = !delete_flag && sets.len() > 1;

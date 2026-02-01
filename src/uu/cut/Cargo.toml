@@ -19,7 +19,7 @@ path = "src/cut.rs"
 
 [dependencies]
 clap = { workspace = true }
-uucore = { workspace = true, features = ["ranges"] }
+uucore = { workspace = true, features = ["ranges", "output"] }
 memchr = { workspace = true }
 bstr = { workspace = true }
 fluent = { workspace = true }

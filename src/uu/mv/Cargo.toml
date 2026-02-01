@@ -27,6 +27,7 @@ uucore = { workspace = true, features = [
   "backup-control",
   "fs",
   "fsxattr",
+  "output",
   "update-control",
 ] }
 fluent = { workspace = true }

@@ -22,6 +22,7 @@ use uucore::error::FromIo;
 use uucore::error::{UResult, USimpleError};
 #[cfg(feature = "i18n-datetime")]
 use uucore::i18n::datetime::{localize_format_string, should_use_icu_locale};
+use uucore::output::stdout;
 use uucore::translate;
 use uucore::{format_usage, show};
 #[cfg(windows)]
@@ -470,7 +471,7 @@ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
     };
 
     let format_string = make_format_string(&settings);
-    let mut stdout = BufWriter::new(std::io::stdout().lock());
+    let mut stdout = BufWriter::new(stdout().lock());
 
     // Format all the dates
     let config = Config::new().custom(PosixCustom::new()).lenient(true);
@@ -704,7 +705,7 @@ fn build_tz_abbrev_map() -> HashMap<String, String> {
     // Then, try to find additional abbreviations from IANA database
     // This gives us broader coverage while respecting disambiguation preferences
     let tzdb = TimeZoneDatabase::from_env(); // spell-checker:disable-line
-    // spell-checker:disable-next-line
+                                             // spell-checker:disable-next-line
     for tz_name in tzdb.available() {
         let tz_str = tz_name.as_str();
         // Skip if we already have a preferred mapping for this zone
@@ -817,7 +818,7 @@ fn get_clock_resolution() -> Timestamp {
 /// as `CLOCK_REALTIME` is required to be supported.
 /// Failure would indicate a non-conforming or otherwise broken implementation.
 fn get_clock_resolution() -> Timestamp {
-    use nix::time::{ClockId, clock_getres};
+    use nix::time::{clock_getres, ClockId};
 
     let timespec = clock_getres(ClockId::CLOCK_REALTIME).unwrap();
 
