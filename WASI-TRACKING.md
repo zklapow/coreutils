@@ -54,7 +54,7 @@ Compile uutils/coreutils utilities for wasm32-wasip1 target and run them with wa
 | fold | ✅ | Working, wrap lines |
 | fmt | ✅ | Working, format paragraphs |
 | seq | ✅ | Working, number sequences |
-| test | 🟡 | In progress - fixing MetadataExt imports |
+| test | ❌ | Requires extensive uucore changes for MetadataExt/permissions |
 | printenv | ✅ | Working, environment variables |
 | printf | ✅ | Working, formatted output |
 | tac | ❌ | Uses memmap which doesn't work with stdin on WASI |
