@@ -196,7 +196,7 @@ macro_rules! show_warning_caps(
 macro_rules! output_print(
     ($($args:tt)*) => ({
         use std::io::Write;
-        let mut stdout = $crate::output::stdout();
+        let mut stdout = $crate::output::stdout().lock();
         let _ = write!(stdout, $($args)*);
     })
 );
@@ -209,12 +209,12 @@ macro_rules! output_print(
 macro_rules! output_println(
     ($($args:tt)*) => ({
         use std::io::Write;
-        let mut stdout = $crate::output::stdout();
+        let mut stdout = $crate::output::stdout().lock();
         let _ = writeln!(stdout, $($args)*);
     });
     () => ({
         use std::io::Write;
-        let mut stdout = $crate::output::stdout();
+        let mut stdout = $crate::output::stdout().lock();
         let _ = writeln!(stdout);
     })
 );
@@ -227,7 +227,7 @@ macro_rules! output_println(
 macro_rules! output_eprint(
     ($($args:tt)*) => ({
         use std::io::Write;
-        let mut stderr = $crate::output::stderr();
+        let mut stderr = $crate::output::stderr().lock();
         let _ = write!(stderr, $($args)*);
     })
 );
@@ -240,12 +240,12 @@ macro_rules! output_eprint(
 macro_rules! output_eprintln(
     ($($args:tt)*) => ({
         use std::io::Write;
-        let mut stderr = $crate::output::stderr();
+        let mut stderr = $crate::output::stderr().lock();
         let _ = writeln!(stderr, $($args)*);
     });
     () => ({
         use std::io::Write;
-        let mut stderr = $crate::output::stderr();
+        let mut stderr = $crate::output::stderr().lock();
         let _ = writeln!(stderr);
     })
 );

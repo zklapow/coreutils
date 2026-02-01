@@ -111,7 +111,7 @@ fn prepare_buffer(buf: &mut Vec<u8>) {
 }
 
 pub fn exec(bytes: &[u8]) -> io::Result<()> {
-    let mut stdout = uucore::output::stdout();
+    let mut stdout = uucore::output::stdout().lock();
 
     loop {
         stdout.write_all(bytes)?;

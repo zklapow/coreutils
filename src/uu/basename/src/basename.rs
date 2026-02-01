@@ -70,7 +70,7 @@ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
     // Main Program Processing
     //
 
-    let mut out = uucore::output::stdout();
+    let mut out = uucore::output::stdout().lock();
     for path in name_args {
         out.write_all(&basename(path, &suffix)?)?;
         write!(out, "{line_ending}")?;

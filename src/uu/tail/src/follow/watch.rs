@@ -12,9 +12,9 @@ use crate::{platform, text};
 use notify::{RecommendedWatcher, RecursiveMode, Watcher, WatcherKind};
 use std::io::BufRead;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, Receiver, channel};
+use std::sync::mpsc::{self, channel, Receiver};
 use uucore::display::Quotable;
-use uucore::error::{UResult, USimpleError, set_exit_code};
+use uucore::error::{set_exit_code, UResult, USimpleError};
 #[cfg(target_os = "linux")]
 use uucore::signals::ensure_stdout_not_broken;
 use uucore::translate;

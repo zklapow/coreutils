@@ -242,7 +242,7 @@ fn read_n_bytes(input: impl Read, n: u64) -> io::Result<u64> {
     let mut reader = input.take(n);
 
     // Write those bytes to `stdout`.
-    let mut stdout = uucore::output::stdout();
+    let mut stdout = uucore::output::stdout().lock();
 
     let bytes_written = io::copy(&mut reader, &mut stdout).map_err(wrap_in_stdout_error)?;
 
@@ -259,7 +259,7 @@ fn read_n_lines(input: &mut impl io::BufRead, n: u64, separator: u8) -> io::Resu
     let mut reader = take_lines(input, n, separator);
 
     // Write those bytes to `stdout`.
-    let stdout = uucore::output::stdout();
+    let stdout = uucore::output::stdout().lock();
     let mut writer = BufWriter::with_capacity(BUF_SIZE, stdout);
 
     let bytes_written = io::copy(&mut reader, &mut writer).map_err(wrap_in_stdout_error)?;
@@ -279,7 +279,7 @@ fn catch_too_large_numbers_in_backwards_bytes_or_lines(n: u64) -> Option<usize> 
 fn read_but_last_n_bytes(mut input: impl Read, n: u64) -> io::Result<u64> {
     let mut bytes_written: u64 = 0;
     if let Some(n) = catch_too_large_numbers_in_backwards_bytes_or_lines(n) {
-        let mut stdout = uucore::output::stdout();
+        let mut stdout = uucore::output::stdout().lock();
 
         bytes_written = copy_all_but_n_bytes(&mut input, &mut stdout, n)
             .map_err(wrap_in_stdout_error)?
@@ -295,7 +295,7 @@ fn read_but_last_n_bytes(mut input: impl Read, n: u64) -> io::Result<u64> {
 }
 
 fn read_but_last_n_lines(mut input: impl Read, n: u64, separator: u8) -> io::Result<u64> {
-    let mut stdout = uucore::output::stdout();
+    let mut stdout = uucore::output::stdout().lock();
     if n == 0 {
         return io::copy(&mut input, &mut stdout).map_err(wrap_in_stdout_error);
     }

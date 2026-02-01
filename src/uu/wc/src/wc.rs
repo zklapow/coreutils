@@ -934,23 +934,24 @@ fn wc(inputs: &Inputs, settings: &Settings) -> UResult<()> {
         let disabled_empty = disabled.is_empty();
         let runtime_disabled = !features.disabled_runtime.is_empty();
 
+        let mut stderr = stderr().lock();
         if enabled_empty && !runtime_disabled {
-            let _ = writeln!(stderr(), "{}", translate!("wc-debug-hw-unavailable"));
+            let _ = writeln!(stderr, "{}", translate!("wc-debug-hw-unavailable"));
         } else if runtime_disabled {
             let _ = writeln!(
-                stderr(),
+                stderr,
                 "{}",
                 translate!("wc-debug-hw-disabled-glibc", "features" => disabled.join(", "))
             );
         } else if !enabled_empty && disabled_empty {
             let _ = writeln!(
-                stderr(),
+                stderr,
                 "{}",
                 translate!("wc-debug-hw-using", "features" => enabled.join(", "))
             );
         } else {
             let _ = writeln!(
-                stderr(),
+                stderr,
                 "{}",
                 translate!(
                     "wc-debug-hw-limited-glibc",
