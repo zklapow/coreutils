@@ -5,8 +5,8 @@ This document tracks the status of updating coreutils to support output capture 
 ## Summary
 
 - **Total WASI-ported utilities**: 38
-- **Updated with output capture**: 1
-- **Remaining to update**: 37
+- **Updated with output capture**: 19 (Tier 1 complete)
+- **Remaining to update**: 19 (Tier 2 & 3)
 
 ## Output Capture System
 
@@ -33,32 +33,32 @@ For each utility, the following changes are needed:
 
 ## Status by Utility
 
-### Tier 1 - Basic (18 utilities)
+### Tier 1 - Basic (18 utilities) ✅ COMPLETE
 
 | Utility | WASI Status | Output Capture | Priority |
 |---------|-------------|----------------|----------|
-| cat | ✅ Working | ⏳ Pending | High |
-| ls | ✅ Working | ⏳ Pending | High |
+| cat | ✅ Working | ✅ Done | High |
+| ls | ✅ Working | ✅ Done | High |
 | echo | ✅ Working | ✅ Done | - |
-| basename | ✅ Working | ⏳ Pending | Medium |
-| dirname | ✅ Working | ⏳ Pending | Medium |
-| head | ✅ Working | ⏳ Pending | High |
-| tail | ✅ Working | ⏳ Pending | High |
-| wc | ✅ Working | ⏳ Pending | Medium |
-| base32 | ✅ Working | ⏳ Pending | Low |
-| base64 | ✅ Working | ⏳ Pending | Low |
-| md5sum | ✅ Working | ⏳ Pending | Low |
-| sha1sum | ✅ Working | ⏳ Pending | Low |
-| sha256sum | ✅ Working | ⏳ Pending | Low |
-| sha384sum | ✅ Working | ⏳ Pending | Low |
-| sha512sum | ✅ Working | ⏳ Pending | Low |
-| sleep | ✅ Working | ⏳ Pending | Medium |
-| touch | ✅ Working | ⏳ Pending | Medium |
-| true | ✅ Working | ⏳ Pending | Low |
-| false | ✅ Working | ⏳ Pending | Low |
-| yes | ✅ Working | ⏳ Pending | Low |
+| basename | ✅ Working | ✅ Done | Medium |
+| dirname | ✅ Working | ✅ Done | Medium |
+| head | ✅ Working | ✅ Done | High |
+| tail | ✅ Working | ✅ Done | High |
+| wc | ✅ Working | ✅ Done | Medium |
+| base32 | ✅ Working | ✅ Done | Low |
+| base64 | ✅ Working | ✅ Done | Low |
+| md5sum | ✅ Working | ✅ Done | Low |
+| sha1sum | ✅ Working | ✅ Done | Low |
+| sha256sum | ✅ Working | ✅ Done | Low |
+| sha384sum | ✅ Working | ✅ Done | Low |
+| sha512sum | ✅ Working | ✅ Done | Low |
+| sleep | ✅ Working | ✅ Done | Medium |
+| touch | ✅ Working | ✅ Done | Medium |
+| true | ✅ Working | ✅ Done | Low |
+| false | ✅ Working | ✅ Done | Low |
+| yes | ✅ Working | ✅ Done | Low |
 
-### Tier 2 - Text Processing (15 utilities)
+### Tier 2 - Text Processing (15 utilities) ⏳ PENDING
 
 | Utility | WASI Status | Output Capture | Priority |
 |---------|-------------|----------------|----------|
@@ -78,7 +78,7 @@ For each utility, the following changes are needed:
 | printf | ✅ Working | ⏳ Pending | Medium |
 | tee | ✅ Working | ⏳ Pending | Medium |
 
-### Tier 3 - File Operations (6 utilities)
+### Tier 3 - File Operations (6 utilities) ⏳ PENDING
 
 | Utility | WASI Status | Output Capture | Priority |
 |---------|-------------|----------------|----------|
@@ -119,6 +119,7 @@ These utilities are blocked from WASI porting for other reasons and don't need o
 - All utilities using `uucore::show!`, `uucore::show_error!`, etc. macros already output to stderr through those macros
 - The `output_*` macros automatically fall back to regular stdout/stderr when no redirection is active
 - Utilities that write directly to stdout via `write_all` need to use `uucore::output::stdout()` instead
+- Some utilities (cat, tail) cannot fully replace `stdout().lock()` due to type constraints, but use output macros where possible
 
 ## Build Command
 
@@ -129,3 +130,18 @@ cargo build -p uu_<utility> --target wasm32-wasip1
 ```
 
 The output feature is automatically included through the WASI port dependencies.
+
+## Usage Example
+
+```rust
+use uucore::output;
+
+let mut stdout_buf = Vec::new();
+let mut stderr_buf = Vec::new();
+
+let exit_code = output::capture_output(&mut stdout_buf, &mut stderr_buf, || {
+    uu_echo::uumain(args)
+});
+
+// stdout_buf now contains the captured output
+```
