@@ -28,7 +28,7 @@ uutils/coreutils has been successfully ported to compile for the `wasm32-wasip1`
 - `touch` - File creation/timestamp modification
 - `true` / `false` / `yes` - Boolean utilities
 
-**Tier 2 - Text Processing (13/15)** ✅
+**Tier 2 - Text Processing (14/15)** ✅
 - `cut` - Field extraction
 - `paste` - Merge lines
 - `join` - Database-style join
@@ -39,6 +39,7 @@ uutils/coreutils has been successfully ported to compile for the `wasm32-wasip1`
 - `fold` - Line wrapping
 - `fmt` - Paragraph formatting
 - `seq` - Number sequences
+- `test` - File/directory checks, string comparisons, conditionals
 - `printenv` - Environment variables
 - `printf` - Formatted output
 - `tee` - Pipe to file

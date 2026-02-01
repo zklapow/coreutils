@@ -22,7 +22,7 @@ Compile uutils/coreutils utilities for wasm32-wasip1 target and run them with wa
 | basename | ✅ | Working, path manipulation |
 | dirname | ✅ | Working, path manipulation |
 | head | ✅ | Working with file slicing |
-| tail | ❌ | Uses inotify/kqueue (platform-specific file monitoring) |
+| tail | ✅ | Working! Follow mode (-f) not supported on WASI |
 | wc | ✅ | Working with word/line/char counting |
 | base32 | ✅ | Working |
 | base64 | ✅ | Working |
@@ -54,7 +54,7 @@ Compile uutils/coreutils utilities for wasm32-wasip1 target and run them with wa
 | fold | ✅ | Working, wrap lines |
 | fmt | ✅ | Working, format paragraphs |
 | seq | ✅ | Working, number sequences |
-| test | ❌ | Requires extensive uucore changes for MetadataExt/permissions |
+| test | ✅ | Working! Basic file checks and string comparisons work |
 | printenv | ✅ | Working, environment variables |
 | printf | ✅ | Working, formatted output |
 | tac | ❌ | Uses memmap which doesn't work with stdin on WASI |

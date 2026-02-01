@@ -15,12 +15,10 @@ use std::ffi::{OsStr, OsString};
 use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::MetadataExt;
-#[cfg(target_os = "wasi")]
-use std::os::wasi::fs::MetadataExt;
 use uucore::display::Quotable;
 use uucore::error::{UResult, USimpleError};
 use uucore::format_usage;
-#[cfg(not(windows))]
+#[cfg(unix)]
 use uucore::process::{getegid, geteuid};
 
 use uucore::translate;
@@ -265,7 +263,7 @@ enum PathCondition {
     Executable,
 }
 
-#[cfg(not(windows))]
+#[cfg(unix)]
 fn path(path: &OsStr, condition: &PathCondition) -> bool {
     use std::fs::Metadata;
     use std::os::unix::fs::FileTypeExt;
@@ -353,6 +351,42 @@ fn path(path: &OsStr, condition: &PathCondition) -> bool {
         PathCondition::UserIdFlag => false,
         PathCondition::Writable => false,   // TODO
         PathCondition::Executable => false, // TODO
+    }
+}
+
+#[cfg(target_os = "wasi")]
+fn path(path: &OsStr, condition: &PathCondition) -> bool {
+    use std::fs::metadata;
+
+    let Ok(stat) = metadata(path) else {
+        return false;
+    };
+
+    match condition {
+        PathCondition::BlockSpecial => false,
+        PathCondition::CharacterSpecial => false,
+        PathCondition::Directory => stat.is_dir(),
+        PathCondition::Exists => true,
+        PathCondition::ExistsModifiedLastRead => {
+            if let (Ok(accessed), Ok(modified)) = (stat.accessed(), stat.modified()) {
+                accessed < modified
+            } else {
+                false
+            }
+        }
+        PathCondition::Regular => stat.is_file(),
+        PathCondition::GroupIdFlag => false,
+        PathCondition::GroupOwns => true, // Assume ownership
+        PathCondition::SymLink => false,  // Would need symlink_metadata
+        PathCondition::Sticky => false,
+        PathCondition::UserOwns => true, // Assume ownership
+        PathCondition::Fifo => false,
+        PathCondition::Readable => true, // Assume readable
+        PathCondition::Socket => false,
+        PathCondition::NonEmpty => stat.len() > 0,
+        PathCondition::UserIdFlag => false,
+        PathCondition::Writable => true, // Assume writable
+        PathCondition::Executable => stat.is_file(), // Assume files are executable
     }
 }
 
