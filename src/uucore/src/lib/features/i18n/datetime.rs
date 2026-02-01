@@ -7,10 +7,10 @@
 
 //! Locale-aware datetime formatting utilities using ICU and jiff-icu
 
-use icu_calendar::Date;
 use icu_calendar::cal::{Buddhist, Ethiopian, Iso, Persian};
-use icu_datetime::DateTimeFormatter;
+use icu_calendar::Date;
 use icu_datetime::fieldsets;
+use icu_datetime::DateTimeFormatter;
 use icu_locale::Locale;
 use jiff::civil::Date as JiffDate;
 use jiff_icu::ConvertFrom;

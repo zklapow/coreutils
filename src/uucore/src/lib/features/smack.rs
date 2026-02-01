@@ -13,7 +13,7 @@ use std::sync::OnceLock;
 
 use thiserror::Error;
 
-use crate::error::{UError, USimpleError, strip_errno};
+use crate::error::{strip_errno, UError, USimpleError};
 use crate::translate;
 
 #[derive(Debug, Error)]

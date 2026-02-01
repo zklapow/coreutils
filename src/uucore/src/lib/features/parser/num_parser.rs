@@ -8,8 +8,8 @@
 // spell-checker:ignore powf copysign prec ilog inity infinit infs bigdecimal extendedbigdecimal biguint underflowed muls
 
 use bigdecimal::{
-    BigDecimal,
     num_bigint::{BigInt, BigUint, Sign},
+    BigDecimal,
 };
 use num_traits::Signed;
 use num_traits::ToPrimitive;

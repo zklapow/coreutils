@@ -42,12 +42,12 @@ use crate::extendedbigdecimal::ExtendedBigDecimal;
 pub use argument::{FormatArgument, FormatArguments};
 
 use self::{escape::parse_escape_code, num_format::Formatter};
-use crate::{NonUtf8OsStrError, error::UError};
+use crate::{error::UError, NonUtf8OsStrError};
 pub use spec::Spec;
 use std::{
     error::Error,
     fmt::Display,
-    io::{Write, stdout},
+    io::{stdout, Write},
     marker::PhantomData,
     ops::ControlFlow,
 };

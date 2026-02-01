@@ -8,13 +8,13 @@
 use std::ffi::OsStr;
 use std::fmt::Display;
 use std::fs::File;
-use std::io::{self, BufReader, Read, Write, stdin};
+use std::io::{self, stdin, BufReader, Read, Write};
 
 use os_display::Quotable;
 
-use crate::checksum::{AlgoKind, ChecksumError, SizedAlgoKind, digest_reader, unescape_filename};
+use crate::checksum::{digest_reader, unescape_filename, AlgoKind, ChecksumError, SizedAlgoKind};
 use crate::error::{FromIo, UError, UResult, USimpleError};
-use crate::quoting_style::{QuotingStyle, locale_aware_escape_name};
+use crate::quoting_style::{locale_aware_escape_name, QuotingStyle};
 use crate::sum::DigestOutput;
 use crate::{
     os_str_as_bytes, os_str_from_bytes, read_os_string_lines, show, show_error, show_warning_caps,

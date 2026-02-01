@@ -15,7 +15,7 @@ use std::num::TryFromIntError;
 use std::os::fd::AsFd;
 use std::path::PathBuf;
 use thiserror::Error;
-use uucore::display::{Quotable, print_verbatim};
+use uucore::display::{print_verbatim, Quotable};
 use uucore::error::{FromIo, UError, UResult};
 use uucore::line_ending::LineEnding;
 use uucore::translate;
@@ -242,8 +242,7 @@ fn read_n_bytes(input: impl Read, n: u64) -> io::Result<u64> {
     let mut reader = input.take(n);
 
     // Write those bytes to `stdout`.
-    let stdout = io::stdout();
-    let mut stdout = stdout.lock();
+    let mut stdout = uucore::output::stdout();
 
     let bytes_written = io::copy(&mut reader, &mut stdout).map_err(wrap_in_stdout_error)?;
 
@@ -260,8 +259,7 @@ fn read_n_lines(input: &mut impl io::BufRead, n: u64, separator: u8) -> io::Resu
     let mut reader = take_lines(input, n, separator);
 
     // Write those bytes to `stdout`.
-    let stdout = io::stdout();
-    let stdout = stdout.lock();
+    let stdout = uucore::output::stdout();
     let mut writer = BufWriter::with_capacity(BUF_SIZE, stdout);
 
     let bytes_written = io::copy(&mut reader, &mut writer).map_err(wrap_in_stdout_error)?;
@@ -281,8 +279,7 @@ fn catch_too_large_numbers_in_backwards_bytes_or_lines(n: u64) -> Option<usize> 
 fn read_but_last_n_bytes(mut input: impl Read, n: u64) -> io::Result<u64> {
     let mut bytes_written: u64 = 0;
     if let Some(n) = catch_too_large_numbers_in_backwards_bytes_or_lines(n) {
-        let stdout = io::stdout();
-        let mut stdout = stdout.lock();
+        let mut stdout = uucore::output::stdout();
 
         bytes_written = copy_all_but_n_bytes(&mut input, &mut stdout, n)
             .map_err(wrap_in_stdout_error)?
@@ -298,8 +295,7 @@ fn read_but_last_n_bytes(mut input: impl Read, n: u64) -> io::Result<u64> {
 }
 
 fn read_but_last_n_lines(mut input: impl Read, n: u64, separator: u8) -> io::Result<u64> {
-    let stdout = io::stdout();
-    let mut stdout = stdout.lock();
+    let mut stdout = uucore::output::stdout();
     if n == 0 {
         return io::copy(&mut input, &mut stdout).map_err(wrap_in_stdout_error);
     }
@@ -471,9 +467,9 @@ fn uu_head(options: &HeadOptions) -> UResult<()> {
         let res = if file == "-" {
             if (options.files.len() > 1 && !options.quiet) || options.verbose {
                 if !first {
-                    println!();
+                    uucore::output_println!();
                 }
-                println!("{}", translate!("head-header-stdin"));
+                uucore::output_println!("{}", translate!("head-header-stdin"));
             }
             let stdin = io::stdin();
 
@@ -521,11 +517,11 @@ fn uu_head(options: &HeadOptions) -> UResult<()> {
             };
             if (options.files.len() > 1 && !options.quiet) || options.verbose {
                 if !first {
-                    println!();
+                    uucore::output_println!();
                 }
-                print!("==> ");
+                uucore::output_print!("==> ");
                 print_verbatim(file).unwrap();
-                println!(" <==");
+                uucore::output_println!(" <==");
             }
             head_file(&mut file_handle, options)?;
             Ok(())

@@ -268,7 +268,7 @@ impl fmt::Display for Quotes {
 mod tests {
     use crate::{
         i18n::UEncoding,
-        quoting_style::{Quotes, QuotingStyle, escape_name_inner},
+        quoting_style::{escape_name_inner, Quotes, QuotingStyle},
     };
 
     // spell-checker:ignore (tests/words) one\'two one'two

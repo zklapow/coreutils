@@ -129,14 +129,14 @@ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
         {
             // On non-Unix, fall back to lossy conversion
             if let Ok(s) = std::str::from_utf8(&result) {
-                print!("{s}");
+                uucore::output_print!("{s}");
             } else {
                 // Fallback for non-UTF-8 paths on non-Unix systems
-                print!(".");
+                uucore::output_print!(".");
             }
         }
 
-        print!("{line_ending}");
+        uucore::output_print!("{line_ending}");
     }
 
     Ok(())

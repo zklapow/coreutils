@@ -9,9 +9,8 @@ use std::time::Duration;
 use uucore::translate;
 use uucore::{
     error::{UResult, USimpleError, UUsageError},
-    format_usage,
+    format_usage, output_eprint, output_eprintln,
     parser::parse_time,
-    show_error,
 };
 
 mod options {
@@ -61,7 +60,8 @@ fn sleep(args: &[&str]) -> UResult<()> {
             Ok(duration) => Some(duration),
             Err(error) => {
                 arg_error = true;
-                show_error!("{error}");
+                output_eprint!("{}: ", uucore::util_name());
+                output_eprintln!("{error}");
                 None
             }
         })

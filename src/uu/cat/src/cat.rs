@@ -11,7 +11,7 @@ use crate::platform::is_unsafe_overwrite;
 use clap::{Arg, ArgAction, Command};
 use memchr::memchr2;
 use std::ffi::OsString;
-use std::fs::{File, metadata};
+use std::fs::{metadata, File};
 use std::io::{self, BufWriter, ErrorKind, IsTerminal, Read, Write};
 #[cfg(unix)]
 use std::os::fd::AsFd;
@@ -133,11 +133,19 @@ struct OutputOptions {
 
 impl OutputOptions {
     fn tab(&self) -> &'static str {
-        if self.show_tabs { "^I" } else { "\t" }
+        if self.show_tabs {
+            "^I"
+        } else {
+            "\t"
+        }
     }
 
     fn end_of_line(&self) -> &'static str {
-        if self.show_ends { "$\n" } else { "\n" }
+        if self.show_ends {
+            "$\n"
+        } else {
+            "\n"
+        }
     }
 
     /// We can write fast if we can simply copy the contents of the file to
@@ -412,7 +420,7 @@ fn cat_files(files: &[OsString], options: &OutputOptions) -> UResult<()> {
         }
     }
     if state.skipped_carriage_return {
-        print!("\r");
+        uucore::output_print!("\r");
     }
     if error_messages.is_empty() {
         Ok(())
@@ -719,7 +727,7 @@ fn handle_broken_pipe(error: &io::Error) {
 
 #[cfg(test)]
 mod tests {
-    use std::io::{BufWriter, stdout};
+    use std::io::{stdout, BufWriter};
 
     #[test]
     fn test_write_tab_to_end_with_newline() {

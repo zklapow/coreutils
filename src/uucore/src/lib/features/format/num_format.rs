@@ -5,16 +5,16 @@
 // spell-checker:ignore bigdecimal prec cppreference
 //! Utilities for formatting numbers in various formats
 
-use bigdecimal::BigDecimal;
 use bigdecimal::num_bigint::ToBigInt;
+use bigdecimal::BigDecimal;
 use num_traits::Signed;
 use num_traits::Zero;
 use std::cmp::min;
 use std::io::Write;
 
 use super::{
-    ExtendedBigDecimal, FormatError,
     spec::{CanAsterisk, Spec},
+    ExtendedBigDecimal, FormatError,
 };
 
 pub trait Formatter<T> {
@@ -742,8 +742,8 @@ mod test {
     use std::str::FromStr;
 
     use crate::format::{
-        ExtendedBigDecimal, Format,
         num_format::{Case, Float, ForceDecimal, UnsignedInt},
+        ExtendedBigDecimal, Format,
     };
 
     use super::{Formatter, SignedInt};

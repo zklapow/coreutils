@@ -3,8 +3,8 @@
 // For the full copyright and license information, please view the LICENSE
 // file that was distributed with this source code.
 use clap::{Arg, ArgAction, Command};
-use std::{ffi::OsString, io::Write};
-use uucore::error::{UResult, set_exit_code};
+use std::ffi::OsString;
+use uucore::error::{set_exit_code, UResult};
 
 use uucore::translate;
 
@@ -21,14 +21,15 @@ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
         let error = match e.kind() {
             clap::error::ErrorKind::DisplayHelp => command.print_help(),
             clap::error::ErrorKind::DisplayVersion => {
-                write!(std::io::stdout(), "{}", command.render_version())
+                uucore::output_print!("{}", command.render_version());
+                Ok(())
             }
             _ => Ok(()),
         };
 
         if let Err(print_fail) = error {
             // Try to display this error.
-            let _ = writeln!(std::io::stderr(), "{}: {print_fail}", uucore::util_name());
+            uucore::output_eprintln!("{}: {print_fail}", uucore::util_name());
             // Mirror GNU options. When failing to print warnings or version flags, then we exit
             // with FAIL. This avoids allocation some error information which may result in yet
             // other types of failure.

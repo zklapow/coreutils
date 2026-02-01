@@ -6,17 +6,16 @@
 // spell-checker:ignore (vars) intmax ptrdiff padlen
 
 use super::{
-    ExtendedBigDecimal, FormatChar, FormatError, OctalParsing,
     num_format::{
         self, Case, FloatVariant, ForceDecimal, Formatter, NumberAlignment, PositiveSign, Prefix,
         UnsignedIntVariant,
     },
-    parse_escape_only,
+    parse_escape_only, ExtendedBigDecimal, FormatChar, FormatError, OctalParsing,
 };
 use crate::{
     format::FormatArguments,
     os_str_as_bytes,
-    quoting_style::{QuotingStyle, locale_aware_escape_name},
+    quoting_style::{locale_aware_escape_name, QuotingStyle},
 };
 use std::{io::Write, num::NonZero, ops::ControlFlow};
 

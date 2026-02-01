@@ -9,7 +9,7 @@ use crate::{
     error::set_exit_code,
     os_str_as_bytes,
     parser::num_parser::{ExtendedParser, ExtendedParserError},
-    quoting_style::{QuotingStyle, locale_aware_escape_name},
+    quoting_style::{locale_aware_escape_name, QuotingStyle},
     show_error, show_warning,
 };
 use os_display::Quotable;

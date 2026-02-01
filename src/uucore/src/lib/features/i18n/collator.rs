@@ -7,7 +7,7 @@ use std::{cmp::Ordering, sync::OnceLock};
 
 use icu_collator::{self, CollatorBorrowed};
 
-use crate::i18n::{DEFAULT_LOCALE, get_collating_locale};
+use crate::i18n::{get_collating_locale, DEFAULT_LOCALE};
 
 pub use icu_collator::options::{
     AlternateHandling, CaseLevel, CollatorOptions, MaxVariable, Strength,
@@ -59,7 +59,7 @@ pub fn should_use_locale_collation() -> bool {
 /// }
 /// ```
 pub fn init_locale_collation() -> bool {
-    use crate::i18n::{UEncoding, get_locale_encoding};
+    use crate::i18n::{get_locale_encoding, UEncoding};
 
     // Check if we need locale-aware collation
     if get_locale_encoding() != UEncoding::Utf8 {

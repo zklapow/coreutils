@@ -26,6 +26,7 @@ uucore = { workspace = true, features = [
   "ringbuffer",
   "lines",
   "fs",
+  "output",
 ] }
 fluent = { workspace = true }
 

@@ -21,7 +21,7 @@ use std::{
     ffi::{OsStr, OsString},
     fmt::Write as _,
     fs::{self, DirEntry, FileType, Metadata, ReadDir},
-    io::{stdout, BufWriter, ErrorKind, IsTerminal, Stdout, Write},
+    io::{stdout as std_stdout, BufWriter, ErrorKind, IsTerminal, Write},
     iter,
     num::IntErrorKind,
     ops::RangeInclusive,
@@ -68,6 +68,7 @@ use uucore::{
     fsext::{metadata_get_time, MetadataTimeField},
     line_ending::LineEnding,
     os_str_as_bytes_lossy,
+    output::stdout,
     parser::parse_glob,
     parser::parse_size::parse_size_non_zero_u64,
     parser::shortcut_value_parser::ShortcutValueParser,
@@ -436,7 +437,7 @@ fn extract_format(options: &clap::ArgMatches) -> (Format, Option<&'static str>) 
         (Format::Commas, Some(options::format::COMMAS))
     } else if options.get_flag(options::format::COLUMNS) {
         (Format::Columns, Some(options::format::COLUMNS))
-    } else if stdout().is_terminal() {
+    } else if std_stdout().is_terminal() {
         (Format::Columns, None)
     } else {
         (Format::OneLine, None)
@@ -616,7 +617,7 @@ fn extract_color(options: &clap::ArgMatches) -> bool {
         None => options.contains_id(options::COLOR),
         Some(val) => match val.as_str() {
             "" | "always" | "yes" | "force" => true,
-            "auto" | "tty" | "if-tty" => stdout().is_terminal(),
+            "auto" | "tty" | "if-tty" => std_stdout().is_terminal(),
             /* "never" | "no" | "none" | */ _ => false,
         },
     };
@@ -647,7 +648,7 @@ fn extract_hyperlink(options: &clap::ArgMatches) -> bool {
 
     match hyperlink {
         "always" | "yes" | "force" => true,
-        "auto" | "tty" | "if-tty" => stdout().is_terminal(),
+        "auto" | "tty" | "if-tty" => std_stdout().is_terminal(),
         "never" | "no" | "none" => false,
         _ => unreachable!("should be handled by clap"),
     }
@@ -757,7 +758,7 @@ fn extract_quoting_style(
         if let Ok(style) = std::env::var("QUOTING_STYLE") {
             match match_quoting_style_name(style.as_str(), show_control) {
                 Some(pair) => return pair,
-                None => eprintln!(
+                None => uucore::output_eprintln!(
                     "{}",
                     translate!("ls-invalid-quoting-style", "program" => std::env::args().next().unwrap_or_else(|| "ls".to_string()), "style" => style.clone())
                 ),
@@ -766,7 +767,7 @@ fn extract_quoting_style(
 
         // By default, `ls` uses Shell escape quoting style when writing to a terminal file
         // descriptor and Literal otherwise.
-        if stdout().is_terminal() {
+        if std_stdout().is_terminal() {
             (QuotingStyle::SHELL_ESCAPE.show_control(show_control), None)
         } else {
             (QuotingStyle::Literal { show_control }, None)
@@ -793,7 +794,7 @@ fn extract_indicator_style(options: &clap::ArgMatches) -> IndicatorStyle {
             "never" | "no" | "none" => IndicatorStyle::None,
             "always" | "yes" | "force" => IndicatorStyle::Classify,
             "auto" | "tty" | "if-tty" => {
-                if stdout().is_terminal() {
+                if std_stdout().is_terminal() {
                     IndicatorStyle::Classify
                 } else {
                     IndicatorStyle::None
@@ -1022,7 +1023,7 @@ impl Config {
         } else if options.get_flag(options::SHOW_CONTROL_CHARS) {
             true
         } else {
-            !stdout().is_terminal()
+            !std_stdout().is_terminal()
         };
 
         let (mut quoting_style, mut locale_quoting) = extract_quoting_style(options, show_control);
@@ -2022,7 +2023,7 @@ impl PathData {
                 match get_metadata_with_deref_opt(self.path(), self.must_dereference) {
                     Err(err) => {
                         // FIXME: A bit tricky to propagate the result here
-                        let mut out: std::io::StdoutLock<'static> = stdout().lock();
+                        let mut out = stdout();
                         let _ = out.flush();
                         let errno = err.raw_os_error().unwrap_or(1i32);
                         // a bad fd will throw an error when dereferenced,
@@ -2106,7 +2107,7 @@ impl Colorable for PathData {
 /// ```
 fn show_dir_name(
     path_data: &PathData,
-    out: &mut BufWriter<Stdout>,
+    out: &mut BufWriter<Box<dyn Write>>,
     config: &Config,
 ) -> std::io::Result<()> {
     let escaped_name = escape_dir_name_with_locale(path_data.path().as_os_str(), config);
@@ -2187,7 +2188,7 @@ fn push_basic_escape(buf: &mut String, byte: u8) {
 
 // A struct to encapsulate state that is passed around from `list` functions.
 struct ListState<'a> {
-    out: BufWriter<Stdout>,
+    out: BufWriter<Box<dyn Write>>,
     style_manager: Option<StyleManager<'a>>,
     // TODO: More benchmarking with different use cases is required here.
     // From experiments, BTreeMap may be faster than HashMap, especially as the
@@ -2614,7 +2615,7 @@ fn pad_left(string: &str, count: usize) -> String {
 fn return_total(
     items: &[PathData],
     config: &Config,
-    out: &mut BufWriter<Stdout>,
+    out: &mut BufWriter<Box<dyn Write>>,
 ) -> UResult<String> {
     let mut total_size = 0;
     for item in items {
@@ -2835,7 +2836,7 @@ fn display_grid(
     names: impl Iterator<Item = OsString>,
     width: u16,
     direction: Direction,
-    out: &mut BufWriter<Stdout>,
+    out: &mut BufWriter<Box<dyn Write>>,
     quoted: bool,
     tab_size: usize,
 ) -> UResult<()> {

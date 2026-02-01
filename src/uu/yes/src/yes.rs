@@ -5,10 +5,10 @@
 
 // cSpell:ignore strs
 
-use clap::{Arg, ArgAction, Command, builder::ValueParser};
+use clap::{builder::ValueParser, Arg, ArgAction, Command};
 use std::error::Error;
 use std::ffi::OsString;
-use std::io::{self, Write};
+use std::io;
 use uucore::error::{UResult, USimpleError};
 use uucore::format_usage;
 use uucore::translate;
@@ -111,8 +111,7 @@ fn prepare_buffer(buf: &mut Vec<u8>) {
 }
 
 pub fn exec(bytes: &[u8]) -> io::Result<()> {
-    let stdout = io::stdout();
-    let mut stdout = stdout.lock();
+    let mut stdout = uucore::output::stdout();
 
     loop {
         stdout.write_all(bytes)?;

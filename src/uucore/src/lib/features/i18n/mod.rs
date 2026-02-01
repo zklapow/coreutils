@@ -5,7 +5,7 @@
 
 use std::sync::OnceLock;
 
-use icu_locale::{Locale, locale};
+use icu_locale::{locale, Locale};
 
 #[cfg(feature = "i18n-collator")]
 pub mod collator;

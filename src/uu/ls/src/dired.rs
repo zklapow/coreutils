@@ -36,7 +36,7 @@
 ///
 use crate::Config;
 use std::fmt;
-use std::io::{BufWriter, Stdout, Write};
+use std::io::{BufWriter, Write};
 use uucore::error::UResult;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -83,7 +83,7 @@ pub fn calculate_dired(
     (start, end)
 }
 
-pub fn indent(out: &mut BufWriter<Stdout>) -> UResult<()> {
+pub fn indent(out: &mut BufWriter<Box<dyn Write>>) -> UResult<()> {
     write!(out, "  ")?;
     Ok(())
 }
@@ -107,7 +107,7 @@ pub fn calculate_subdired(dired: &mut DiredOutput, path_len: usize) {
 pub fn print_dired_output(
     config: &Config,
     dired: &DiredOutput,
-    out: &mut BufWriter<Stdout>,
+    out: &mut BufWriter<Box<dyn Write>>,
 ) -> UResult<()> {
     out.flush()?;
     if !dired.dired_positions.is_empty() {
@@ -116,17 +116,17 @@ pub fn print_dired_output(
     if config.recursive {
         print_positions("//SUBDIRED//", &dired.subdired_positions);
     }
-    println!("//DIRED-OPTIONS// --quoting-style={}", config.quoting_style);
+    uucore::output_println!("//DIRED-OPTIONS// --quoting-style={}", config.quoting_style);
     Ok(())
 }
 
 /// Helper function to print positions with a given prefix.
 fn print_positions(prefix: &str, positions: &Vec<BytePosition>) {
-    print!("{prefix}");
+    uucore::output_print!("{prefix}");
     for c in positions {
-        print!(" {c}");
+        uucore::output_print!(" {c}");
     }
-    println!();
+    uucore::output_println!();
 }
 
 pub fn add_total(dired: &mut DiredOutput, total_len: usize) {

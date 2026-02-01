@@ -132,7 +132,7 @@ impl HeaderPrinter {
 
     pub fn print(&mut self, string: &str) {
         if self.verbose {
-            println!(
+            uucore::output_println!(
                 "{}==> {string} <==",
                 if self.first_header { "" } else { "\n" },
             );

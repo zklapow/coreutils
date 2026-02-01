@@ -22,17 +22,19 @@ path = "src/ls.rs"
 [dependencies]
 ansi-width = { workspace = true }
 clap = { workspace = true, features = ["env"] }
+fnv = { workspace = true }
 glob = { workspace = true }
+lscolors = { workspace = true }
+terminal_size = { workspace = true }
+thiserror = { workspace = true }
 [target.'cfg(not(target_os = "wasi"))'.dependencies]
 hostname = { workspace = true }
 
 [target.'cfg(target_os = "wasi")'.dependencies]
 # hostname crate not supported on WASI, hyperlink feature disabled
-fnv = { workspace = true }
-lscolors = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
 selinux = { workspace = true, optional = true }
-terminal_size = { workspace = true }
-thiserror = { workspace = true }
 uucore = { workspace = true, features = [
   "colors",
   "entries",
@@ -40,6 +42,7 @@ uucore = { workspace = true, features = [
   "fs",
   "fsext",
   "fsxattr",
+  "output",
   "parser-size",
   "parser-glob",
   "quoting-style",

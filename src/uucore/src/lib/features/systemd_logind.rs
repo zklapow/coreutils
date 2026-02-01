@@ -36,7 +36,7 @@ mod ffi {
         ) -> c_int;
         pub fn sd_session_get_display(session: *const c_char, display: *mut *mut c_char) -> c_int;
         pub fn sd_session_get_type(session: *const c_char, session_type: *mut *mut c_char)
-        -> c_int;
+            -> c_int;
         pub fn sd_session_get_seat(session: *const c_char, seat: *mut *mut c_char) -> c_int;
 
     }
@@ -489,7 +489,8 @@ pub fn read_login_records() -> UResult<Vec<SystemdLoginRecord>> {
             } else {
                 tty.clone()
             };
-            records.push(create_record(tty_formatted, tty, user, session_id, host)); // Move for second (and last) record
+            records.push(create_record(tty_formatted, tty, user, session_id, host));
+        // Move for second (and last) record
         } else if !seat.is_empty() {
             // Only seat
             let seat_formatted = format!("?{seat}");

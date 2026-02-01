@@ -19,7 +19,7 @@ path = "src/base32.rs"
 
 [dependencies]
 clap = { workspace = true }
-uucore = { workspace = true, features = ["encoding"] }
+uucore = { workspace = true, features = ["encoding", "output"] }
 fluent = { workspace = true }
 
 [[bin]]

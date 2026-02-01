@@ -165,7 +165,7 @@ pub fn contain(ranges: &[Range], n: usize) -> bool {
 
 #[cfg(test)]
 mod test {
-    use super::{Range, complement};
+    use super::{complement, Range};
     use std::str::FromStr;
 
     fn m(a: Vec<Range>, b: &[Range]) {

@@ -4,7 +4,7 @@
 // file that was distributed with this source code.
 
 use std::ffi::OsString;
-use uucore::parser::parse_signed_num::{SignPrefix, parse_signed_num_max};
+use uucore::parser::parse_signed_num::{parse_signed_num_max, SignPrefix};
 use uucore::parser::parse_size::ParseSizeError;
 
 #[derive(PartialEq, Eq, Debug)]

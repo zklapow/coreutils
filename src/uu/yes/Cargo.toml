@@ -23,10 +23,10 @@ itertools = { workspace = true }
 fluent = { workspace = true }
 
 [target.'cfg(unix)'.dependencies]
-uucore = { workspace = true, features = ["pipes", "signals"] }
+uucore = { workspace = true, features = ["pipes", "signals", "output"] }
 
 [target.'cfg(not(unix))'.dependencies]
-uucore = { workspace = true, features = ["pipes"] }
+uucore = { workspace = true, features = ["pipes", "output"] }
 
 [[bin]]
 name = "yes"

@@ -14,7 +14,7 @@
 use nix::errno::Errno;
 #[cfg(unix)]
 use nix::sys::signal::{
-    SigHandler::SigDfl, SigHandler::SigIgn, Signal::SIGINT, Signal::SIGPIPE, signal,
+    signal, SigHandler::SigDfl, SigHandler::SigIgn, Signal::SIGINT, Signal::SIGPIPE,
 };
 
 /// The default signal value.
@@ -556,8 +556,8 @@ pub const fn sigpipe_was_ignored() -> bool {
 #[cfg(target_os = "linux")]
 pub fn ensure_stdout_not_broken() -> std::io::Result<bool> {
     use nix::{
-        poll::{PollFd, PollFlags, PollTimeout, poll},
-        sys::stat::{SFlag, fstat},
+        poll::{poll, PollFd, PollFlags, PollTimeout},
+        sys::stat::{fstat, SFlag},
     };
     use std::io::stdout;
     use std::os::fd::AsFd;

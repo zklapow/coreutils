@@ -136,7 +136,7 @@ where
 mod tests {
     use std::ffi::OsStr;
 
-    use clap::{Command, builder::PossibleValue, builder::TypedValueParser, error::ErrorKind};
+    use clap::{builder::PossibleValue, builder::TypedValueParser, error::ErrorKind, Command};
 
     use super::ShortcutValueParser;
 

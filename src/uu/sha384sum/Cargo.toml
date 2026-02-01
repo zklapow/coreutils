@@ -25,6 +25,7 @@ uucore = { workspace = true, features = [
   "encoding",
   "sum",
   "hardware",
+  "output",
 ] }
 fluent = { workspace = true }
 

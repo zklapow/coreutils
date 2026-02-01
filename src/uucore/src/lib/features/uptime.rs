@@ -14,8 +14,8 @@
 
 use crate::error::{UError, UResult};
 use crate::translate;
-use jiff::Timestamp;
 use jiff::tz::TimeZone;
+use jiff::Timestamp;
 use libc::time_t;
 use thiserror::Error;
 
@@ -98,8 +98,8 @@ fn get_macos_boot_time_sysctl() -> Option<time_t> {
 /// Returns a UResult with the uptime in seconds if successful, otherwise an UptimeError.
 #[cfg(target_os = "openbsd")]
 pub fn get_uptime(_boot_time: Option<time_t>) -> UResult<i64> {
-    use libc::CLOCK_BOOTTIME;
     use libc::clock_gettime;
+    use libc::CLOCK_BOOTTIME;
 
     use libc::c_int;
     use libc::timespec;
@@ -321,7 +321,7 @@ pub fn get_nusers() -> usize {
 /// Returns the number of users currently logged in if successful, otherwise 0
 #[cfg(target_os = "openbsd")]
 pub fn get_nusers(file: &str) -> usize {
-    use utmp_classic::{UtmpEntry, parse_from_path};
+    use utmp_classic::{parse_from_path, UtmpEntry};
 
     let Ok(entries) = parse_from_path(file) else {
         return 0;

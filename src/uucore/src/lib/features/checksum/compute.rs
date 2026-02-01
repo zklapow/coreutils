@@ -10,7 +10,7 @@ use std::fs::File;
 use std::io::{self, BufReader, Read, Write};
 use std::path::Path;
 
-use crate::checksum::{AlgoKind, ChecksumError, SizedAlgoKind, digest_reader, escape_filename};
+use crate::checksum::{digest_reader, escape_filename, AlgoKind, ChecksumError, SizedAlgoKind};
 use crate::error::{FromIo, UResult, USimpleError};
 use crate::line_ending::LineEnding;
 use crate::sum::DigestOutput;
@@ -193,28 +193,28 @@ fn print_legacy_checksum(
 
     // Print the sum
     match (options.algo_kind, sum) {
-        (SizedAlgoKind::Sysv, DigestOutput::U16(sum)) => print!(
+        (SizedAlgoKind::Sysv, DigestOutput::U16(sum)) => crate::output_print!(
             "{prefix}{sum} {}",
             size.div_ceil(options.algo_kind.bitlen()),
         ),
         (SizedAlgoKind::Bsd, DigestOutput::U16(sum)) => {
             // The BSD checksum output is 5 digit integer
             let bsd_width = 5;
-            print!(
+            crate::output_print!(
                 "{prefix}{sum:0bsd_width$} {:bsd_width$}",
                 size.div_ceil(options.algo_kind.bitlen()),
             );
         }
         (SizedAlgoKind::Crc | SizedAlgoKind::Crc32b, DigestOutput::Crc(sum)) => {
-            print!("{prefix}{sum} {size}");
+            crate::output_print!("{prefix}{sum} {size}");
         }
         (algo, output) => unreachable!("Bug: Invalid legacy checksum ({algo:?}, {output:?})"),
     }
 
     // Print the filename after a space if not stdin
     if escaped_filename != "-" {
-        print!(" ");
-        let _dropped_result = io::stdout().write_all(escaped_filename.as_bytes());
+        crate::output_print!(" ");
+        let _dropped_result = crate::output::stdout().write_all(escaped_filename.as_bytes());
     }
 
     Ok(())
@@ -232,13 +232,13 @@ fn print_tagged_checksum(
     };
 
     // Print algo name and opening parenthesis.
-    print!("{prefix}{} (", options.algo_kind.to_tag());
+    crate::output_print!("{prefix}{} (", options.algo_kind.to_tag());
 
     // Print filename
-    let _dropped_result = io::stdout().write_all(escaped_filename.as_bytes());
+    let _dropped_result = crate::output::stdout().write_all(escaped_filename.as_bytes());
 
     // Print closing parenthesis and sum
-    print!(") = {sum}");
+    crate::output_print!(") = {sum}");
 
     Ok(())
 }
@@ -256,10 +256,10 @@ fn print_untagged_checksum(
     };
 
     // Print checksum and reading mode flag
-    print!("{prefix}{sum} {}", reading_mode.as_char());
+    crate::output_print!("{prefix}{sum} {}", reading_mode.as_char());
 
     // Print filename
-    let _dropped_result = io::stdout().write_all(escaped_filename.as_bytes());
+    let _dropped_result = crate::output::stdout().write_all(escaped_filename.as_bytes());
 
     Ok(())
 }
@@ -353,7 +353,7 @@ where
             }
         }
 
-        print!("{}", options.line_ending);
+        crate::output_print!("{}", options.line_ending);
     }
     Ok(())
 }

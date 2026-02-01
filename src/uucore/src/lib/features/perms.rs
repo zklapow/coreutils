@@ -8,7 +8,7 @@
 // spell-checker:ignore (jargon) TOCTOU fchownat fchown
 
 use crate::display::Quotable;
-use crate::error::{UResult, USimpleError, strip_errno};
+use crate::error::{strip_errno, UResult, USimpleError};
 pub use crate::features::entries;
 use crate::show_error;
 
@@ -31,7 +31,7 @@ use std::io::Result as IOResult;
 use std::os::unix::fs::MetadataExt;
 
 use std::os::unix::ffi::OsStrExt;
-use std::path::{MAIN_SEPARATOR, Path};
+use std::path::{Path, MAIN_SEPARATOR};
 
 /// The various level of verbosity
 #[derive(PartialEq, Eq, Clone, Debug)]
